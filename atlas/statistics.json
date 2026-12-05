@@ -157,8 +157,8 @@
     "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
     "files": [
       {
-        "commits": 9,
-        "lines": 174,
+        "commits": 10,
+        "lines": 176,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -252,8 +252,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 3,
-        "lines": 176,
+        "commits": 4,
+        "lines": 188,
         "path": "atlas/README.md"
       },
       {
@@ -262,18 +262,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 3,
-        "lines": 670,
+        "commits": 4,
+        "lines": 734,
         "path": "atlas/page.json"
       },
       {
-        "commits": 3,
-        "lines": 1316,
+        "commits": 4,
+        "lines": 1400,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 3,
-        "lines": 3817,
+        "commits": 4,
+        "lines": 3882,
         "path": "atlas/structure.json"
       },
       {
@@ -842,8 +842,8 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 4,
-        "lines": 13636,
+        "commits": 5,
+        "lines": 15538,
         "path": "site/package-lock.json"
       },
       {
@@ -1077,9 +1077,17 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-11-11T22:17:48.957Z",
+  "generatedAt": "2026-12-05T18:45:20.979Z",
   "generatedFrom": {
-    "commit": "fb4f362ccac1844047aa5b240dc0eafa3b11e816"
+    "commit": "8ce8ec9914a49a35fa4725e0d9310383f38ade94"
+  },
+  "packageImports": {
+    "filesWithLeftOutImports": 0,
+    "importSitesNotPackageNames": 0,
+    "importSitesPackageInternal": 0,
+    "importSitesResolvedInRepository": 0,
+    "namesLeftOut": {},
+    "namesLeftOutOmitted": 0
   },
   "pairs": [
     {
@@ -1198,16 +1206,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-10-20T17:01:04-04:00",
+    "headDate": "2026-12-05T13:24:43-05:00",
     "inScopeFiles": 183,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 47,
+    "qualifyingCommits": 49,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-04-23T21:01:04.000Z",
+    "since": "2026-06-08T18:24:43.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

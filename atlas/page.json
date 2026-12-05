@@ -38,21 +38,23 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 10,
+      "assigned": 0,
+      "changed": 2,
       "moved": 0,
-      "parts": 5,
-      "removed": 0
+      "parts": 2,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-09-30; 10 files changed content.",
+        "sentence": "Nothing structural changed since 2026-11-11; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "8bb7ee7a8362d980f7286d7cdfe0d859be859a97",
-      "generatedAt": "2026-09-30T20:09:45.081Z"
+      "commit": "fb4f362ccac1844047aa5b240dc0eafa3b11e816",
+      "generatedAt": "2026-11-11T22:17:48.957Z"
     },
     "unchanged": true
   },
@@ -62,7 +64,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "fb4f362ccac1844047aa5b240dc0eafa3b11e816",
+  "commit": "8ce8ec9914a49a35fa4725e0d9310383f38ade94",
   "defaultBranch": "main",
   "derived": "9 parts, mostly Python (22 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 5 doors; ci and release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run fxdub-dialogue and fxdub-receipt.",
   "doors": [
@@ -246,7 +248,7 @@
       "to": "tools"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "place": "kb/fxdub.db",
@@ -255,7 +257,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-11-11T22:17:48.957Z",
+  "generatedAt": "2026-12-05T18:45:20.979Z",
   "limits": [
     "1 import could not be resolved: `tools/dialogue_receipt.py` imports `verify`, which is no module on its import path and no declared dependency.",
     "2 writes and 6 reads go to a path their caller passes, not to this repository.",

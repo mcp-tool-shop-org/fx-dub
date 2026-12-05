@@ -1,14 +1,14 @@
 # fx-dub: how it works
 
-Mapped at 2026-11-11 from commit fb4f362 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 8ce8ec9 by Atlas 1.28.0.
 
 ## What this is
 
 9 parts, mostly Python (22 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 5 doors; ci and release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run fxdub-dialogue and fxdub-receipt.
 
-## What changed since 2026-09-30 (8bb7ee7)
+## What changed since 2026-11-11 (fb4f362)
 
-Nothing structural changed since 2026-09-30; 10 files changed content.
+Nothing structural changed since 2026-11-11; 2 files changed content.
 
 ## What comes in
 
@@ -70,7 +70,7 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .github/, docs/, the repository root, runs/, site/ and workflows/. Nothing in this repository writes to them.
+People write .github/, docs/, the repository root, runs/ and site/. Nothing in this repository writes to them. The data in workflows/ is written by no code this map names.
 
 ## Where to start
 

@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "378bc24f5cef64efa74b49e1a8c77a8f9aeee4672131fe4b0dad1814f65913b6",
+          "hash": "b84022e1d787585f9b456011ae6e391623d2ecc8f686cd9f95f6ff8a57166bc0",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -636,10 +636,62 @@
       "files": [
         {
           "hash": "9f3fbe44d8fa0a1299353671284589c2bd045c8c86f6aff65cf618b610275db7",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "0607a19c4f60b635244a906c7ad2424359b50e20c4a83bc140f202abce4a941e",
+          "hash": "2de9d46a24d0be6fe14fdaf6aa6a4e707f34d0b59b9a527605f7a8a000b6b6be",
           "path": "site/package-lock.json"
         },
         {
@@ -653,6 +705,38 @@
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "site/src/content.config.ts"
         },
         {
@@ -685,6 +769,92 @@
         },
         {
           "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "site/src/styles/global.css",
             "site/src/site-config.ts"
@@ -693,11 +863,38 @@
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/pages/index.astro"
         },
         {
           "constantOnly": true,
           "hash": "38d376f81d01dd597fd12f1416a3457c2d329d0ef0d2e341a546fae1008daa7a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/site-config.ts"
         },
         {
@@ -795,11 +992,13 @@
             "tests/graph_lint.py"
           ],
           "path": "tests/test_api_detectors.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
           "hash": "806e0683f76dd1301c43f94054efd0177240a770e551e89d41eb245b2bc12a16",
           "path": "tests/test_assets.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -821,6 +1020,7 @@
             "tools/media_probe.py"
           ],
           "path": "tests/test_audition_receipt.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -834,11 +1034,13 @@
             "tools/dialogue_receipt.py"
           ],
           "path": "tests/test_dialogue_receipt.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
           "hash": "3ba5b3540d5afaedcdfe48dbd122226ac21aad83e619f2d60b3c3e4cf1fde6cd",
           "path": "tests/test_docs.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -847,6 +1049,7 @@
             "tests/flac_info.py"
           ],
           "path": "tests/test_flac_info.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -855,6 +1058,7 @@
             "tests/graph_lint.py"
           ],
           "path": "tests/test_graphs.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -867,6 +1071,7 @@
             "kb/build_db.py"
           ],
           "path": "tests/test_kb.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -882,6 +1087,7 @@
             "tools/verify.py"
           ],
           "path": "tests/test_no_local_paths.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -895,6 +1101,7 @@
             "tools/verify.py"
           ],
           "path": "tests/test_verify.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -910,6 +1117,7 @@
             "tools/__init__.py"
           ],
           "path": "tests/test_vo_graphs.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         },
         {
@@ -919,6 +1127,7 @@
           ],
           "hash": "c91bdb4afbdb2db6031f25e8ac29cdf1e121677973a71c843c630df14e7412a5",
           "path": "tests/test_workflows.py",
+          "pytestStyle": true,
           "testFramework": "unittest"
         }
       ],
@@ -2204,9 +2413,9 @@
       "to": "tools"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "fb4f362ccac1844047aa5b240dc0eafa3b11e816",
+    "commit": "8ce8ec9914a49a35fa4725e0d9310383f38ade94",
     "tracked": 178
   },
   "landings": [
@@ -2670,7 +2879,71 @@
       "writers": []
     }
   ],
+  "manifests": [
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.1",
+      "version": "0.42.1",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^2.2.0",
+      "version": "2.2.0",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.3.3",
+      "version": "7.4.14",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
   "testFiles": 15,
