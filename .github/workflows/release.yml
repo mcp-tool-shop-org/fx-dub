@@ -1,4 +1,5 @@
-# Publish to PyPI via Trusted Publishing (OIDC).
+# Publish to PyPI via Trusted Publishing (OIDC) and stage a signed,
+# draft-first immutable GitHub Release.
 #
 # This file's NAME, the environment NAME, and the repository must match the
 # pending publisher registered on PyPI exactly:
@@ -10,74 +11,155 @@
 # Rename any of the three and PyPI will refuse to mint a token, with an error
 # that does not obviously point at the mismatch. Do not "tidy" them.
 #
-# No long-lived token exists anywhere: no PYPI_API_TOKEN secret, nothing in the
-# org secret store. `id-token: write` lets the job exchange a short-lived
-# GitHub OIDC assertion for a scoped PyPI token at publish time.
+# Draft-first immutable-release flow:
+#   1. build: verify.sh, twine check, tag/version match, upload dist artifact.
+#   2. stage-draft: SHA256SUMS, keyless Cosign .sigstore.json bundles, SLSA build
+#      provenance attestation, create --draft GitHub Release with all assets.
+#   3. publish: publish wheel + sdist to PyPI via OIDC (environment: release).
+#   4. publish-release: gh release edit "$TAG" --draft=false to seal release.
 name: release
 
-# Release-only trigger, per the org's Actions rules: never on push. The tag is
-# cut and the GitHub Release published first; that event drives the upload, so
-# the artifact always corresponds to a real, immutable release.
 on:
-  release:
-    types: [published]
+  push:
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and release (e.g. v1.2.1)'
+        required: true
+        type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
           python-version: '3.12'
 
-      - name: Install build tooling
-        run: python -m pip install --upgrade build twine
+      - name: Install locked dev toolchain
+        run: uv sync --frozen
+
+      - name: Resolve tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
       # The gate runs again here rather than trusting the CI run on the merge
-      # commit: a release can be cut from any ref, and a wheel that fails its
-      # own smoke test must never reach the index.
+      # commit: a wheel that fails its own smoke test must never reach the index.
       - name: Verify before building
         run: |
           chmod +x verify.sh
-          ./verify.sh
+          uv run bash ./verify.sh
 
       - name: Check distribution metadata
-        run: python -m twine check dist/*
+        run: uv run python -m twine check dist/*
 
       # The version in the manifest must equal the tag, or the release page and
       # the index disagree forever. Fail loudly here, before publishing.
       - name: Version matches tag
-        if: github.event_name == 'release'
+        env:
+          TAG_NAME: ${{ steps.tag.outputs.tag }}
+          TAG_VERSION: ${{ steps.tag.outputs.version }}
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          VER=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
-          echo "tag=$TAG manifest=$VER"
-          test "$TAG" = "$VER" || { echo "::error::tag $TAG != pyproject version $VER"; exit 1; }
+          VER=$(uv run python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          echo "tag=$TAG_NAME ($TAG_VERSION) manifest=$VER"
+          if [ "$TAG_NAME" = "$TAG_VERSION" ]; then
+            echo "::error::Release tag '$TAG_NAME' must start with 'v'"
+            exit 1
+          fi
+          test "$TAG_VERSION" = "$VER" || { echo "::error::tag $TAG_VERSION != pyproject version $VER"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  stage-draft:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
 
+      - name: Generate SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e838389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign artifacts with keyless Cosign
+        run: |
+          for f in dist/*; do
+            [ -f "$f" ] || continue
+            case "$f" in *.sigstore.json) continue ;; esac
+            cosign sign-blob --yes --bundle "${f}.sigstore.json" "$f"
+          done
+
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'dist/*'
+
+      - name: Create draft release and upload signed artifacts
+        run: |
+          if ! gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release create "${TAG}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --draft \
+              --verify-tag \
+              --title "fx-dub ${TAG}" \
+              --generate-notes
+          fi
+          gh release upload "${TAG}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
+
   publish:
-    needs: build
+    needs: [build, stage-draft]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: release
     permissions:
       id-token: write   # mint the short-lived PyPI token
-      contents: write   # attach the built artifacts to the Release
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
@@ -85,16 +167,19 @@ jobs:
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 
-      # Attach the SAME artifacts that just went to the index. PyPI remains the
-      # distribution channel; these exist so the Release page is self-contained
-      # for anyone auditing what a given tag actually produced, without having
-      # to trust that the index still serves the original files.
-      #
-      # This runs AFTER the publish on purpose: if PyPI rejects the upload, the
-      # Release should not carry artifacts implying a version that was never
-      # published.
-      - name: Attach artifacts to the GitHub Release
-        if: github.event_name == 'release'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
+  publish-release:
+    needs: [build, stage-draft, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - name: Seal immutable GitHub Release
+        run: |
+          IS_DRAFT="$(gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq '.isDraft')"
+          if [ "${IS_DRAFT}" = "true" ]; then
+            gh release edit "${TAG}" --draft=false --repo "${GITHUB_REPOSITORY}"
+          fi

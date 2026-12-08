@@ -10,7 +10,9 @@
   "breaks": [
     {
       "doors": 4,
-      "importedBy": [],
+      "importedBy": [
+        "fuzz"
+      ],
       "importedByTests": [
         "tests"
       ],
@@ -37,26 +39,75 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 6,
       "assigned": 0,
-      "changed": 2,
+      "changed": 17,
       "moved": 0,
-      "parts": 2,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "import-added",
+        "sentence": "fuzz now imports tools.",
+        "subjects": [
+          "fuzz",
+          "tools"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "ci's pull request trigger now also names `fuzz/**` and `uv.lock`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "ci's push trigger now also names `fuzz/**` and `uv.lock`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "release now also starts when a tag matching `v*` is pushed.",
+        "subjects": [
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 2 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": "fuzz/fuzz_fx_dub.py is now read by tests/test_fuzz_corpus.py.",
+        "subjects": [
+          "fuzz/fuzz_fx_dub.py",
+          "tests/test_fuzz_corpus.py"
+        ]
+      },
+      {
+        "kind": "part",
+        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "subjects": [
+          "fuzz"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 2 files changed content.",
+        "sentence": "6 files added and 17 changed content, across 6 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "fb4f362ccac1844047aa5b240dc0eafa3b11e816",
-      "generatedAt": "2026-11-11T22:17:48.957Z"
+      "commit": "8ce8ec9914a49a35fa4725e0d9310383f38ade94",
+      "generatedAt": "2026-12-05T18:45:20.979Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
@@ -64,9 +115,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "8ce8ec9914a49a35fa4725e0d9310383f38ade94",
+  "commit": "80db4bd5e907053b2125d229e76170a351889495",
   "defaultBranch": "main",
-  "derived": "9 parts, mostly Python (22 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 5 doors; ci and release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run fxdub-dialogue and fxdub-receipt.",
+  "derived": "10 parts, mostly Python (24 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 6 doors; ci and release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run fxdub-dialogue and fxdub-receipt.",
   "doors": [
     {
       "checks": [],
@@ -88,7 +139,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 15
+          "files": 16
         },
         {
           "boundary": "tools",
@@ -105,8 +156,8 @@
       "sends": [],
       "stages": [],
       "triggers": [
-        "on a pull request touching 13 paths",
-        "on a push to main touching 13 paths",
+        "on a pull request touching 15 paths",
+        "on a push to main touching 15 paths",
         "or by hand"
       ]
     },
@@ -130,7 +181,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 15
+          "files": 16
         },
         {
           "boundary": "tools",
@@ -146,11 +197,12 @@
       "runsMore": 0,
       "sends": [
         "publishes to PyPI",
-        "uploads dist/* and files named at run time to the release on a release event"
+        "creates a GitHub release",
+        "uploads dist/* and files named at run time to the release"
       ],
       "stages": [],
       "triggers": [
-        "when a release is published",
+        "when a tag matching `v*` is pushed",
         "or by hand"
       ]
     },
@@ -182,6 +234,29 @@
       "stages": [],
       "triggers": [
         "on a push to main touching 2 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`19 20 * * 1`), Monday at 20:19 UTC",
         "or by hand"
       ]
     },
@@ -257,16 +332,18 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T18:45:20.979Z",
+  "generatedAt": "2026-12-08T18:03:17.009Z",
   "limits": [
-    "1 import could not be resolved: `tools/dialogue_receipt.py` imports `verify`, which is no module on its import path and no declared dependency.",
-    "2 writes and 6 reads go to a path their caller passes, not to this repository.",
+    "8 imports could not be resolved: `tests/test_fuzz_corpus.py` imports `audition_receipt`, which is no module on its import path and no declared dependency; `tests/test_fuzz_corpus.py` imports `dialogue_receipt`, which is no module on its import path and no declared dependency; `tests/test_fuzz_corpus.py` imports `flac_info`, which is no module on its import path and no declared dependency; and 5 more.",
+    "1 write and 1 read use paths built at run time and are not named here.",
+    "2 writes and 5 reads go to a path their caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
     ".github": ".github",
     "docs": "docs",
+    "fuzz": "fuzz",
     "kb": "kb",
     "root": "the repository root",
     "runs": "runs",
@@ -275,7 +352,7 @@
     "tools": "tools",
     "workflows": "workflows"
   },
-  "parts": 9,
+  "parts": 10,
   "readers": [
     {
       "readers": [],
@@ -292,13 +369,13 @@
   "startReason": "This path follows fxdub-dialogue (a command people run) from its entry, since ci runs only tests.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 15,
+  "testFiles": 16,
   "testedBy": {
     "kb": 0,
     "tools": 5
   },
   "testedCodeParts": 2,
-  "unnamedWrites": 0,
+  "unnamedWrites": 1,
   "unread": [],
   "unreadFiles": 0,
   "unreadNote": [],

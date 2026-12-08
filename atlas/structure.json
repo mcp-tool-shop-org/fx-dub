@@ -9,16 +9,24 @@
       "externals": 0,
       "files": [
         {
-          "hash": "b84022e1d787585f9b456011ae6e391623d2ecc8f686cd9f95f6ff8a57166bc0",
+          "hash": "3b2b5b551978d21ad6e0f95682443e2b36c9768fe2a9f0e388d46dc558382205",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "ff30e96b31990b134e49def186d73ae3e422e157bfbba5cceecab10085f596d2",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "fe1db5f18ca42c6e2363f0860db9c117b03a6bff39b375189f7c9d2f1882b4a1",
+          "hash": "75c89e4a1bcd7e38b3d1a31969673c232137441f2289e0785b8e26f9abfa7aad",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "e9ebf6d48279d66331da76d680d2dbd7eecff4183d7d52db6a09b8d82d838444",
+          "hash": "3be9287962ea72673d37ae24d02d433d0dce94d97e4c078a84c59733c9bfe274",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "9f9d495164aed39d49403c527a2170277f5d4103ba30351c54ab38df775f584e",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -230,6 +238,91 @@
       "dynamicReads": 0,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 1,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "kind": "except",
+              "line": 17
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 50
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 57
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 65
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 75
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 80
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 96
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 128
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 132
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 138
+            }
+          ],
+          "hash": "3118b3a051ac7281fda70977b626e5c5ed096525348d3e00160d272ef01ea977",
+          "importsFiles": [
+            "tools/audition_receipt.py",
+            "tools/dialogue_receipt.py",
+            "tools/media_probe.py",
+            "tools/verify.py",
+            "tools/vo_graphs.py"
+          ],
+          "path": "fuzz/fuzz_fx_dub.py"
+        }
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "test",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
       "entryPoints": [],
       "externals": 0,
@@ -242,7 +335,7 @@
           "exports": [
             "main"
           ],
-          "hash": "ee16a7c689d6922d95ae4a2f7d3aee059c1b4326f85cf10d7664db16b8721c17",
+          "hash": "edf32f0fbde2501b8aa65245f6f391432d1b1bfa55a7b2e443a7c360e1b12ec4",
           "path": "kb/build_db.py"
         },
         {
@@ -269,7 +362,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "a24a33f76d1c8e6889253c14e68f1d7ca6decac90fe2eedbe50c0d9d09bf81a7",
+          "hash": "35e56674337d05d06de5daf92334a76fff8a62ecf16e7b808a39a159b564548e",
           "path": ".gitignore"
         },
         {
@@ -279,6 +372,10 @@
         {
           "hash": "e271d2abbf6b83e75ed3a3e629417ba4cf617d58fe3f2487c1f81a2cec85057d",
           "path": "CHANGELOG.md"
+        },
+        {
+          "hash": "06cd3eb1a47dbad60d87a2d1ea443a7df408637193d5221ff9847b286072db8d",
+          "path": "CONTRIBUTING.md"
         },
         {
           "hash": "bd911c38b1b799029cf9ee083e124e12bec059b10d235fc5d0609d8bf2f2f13b",
@@ -309,7 +406,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "d53b85725175300922b7775faa63eef25824c751223bfdf270fcd013c9ff4cca",
+          "hash": "af2df08a3c67b44982f20876a3f4ebf0b800905cf436ca457375f720fb44ec35",
           "path": "README.md"
         },
         {
@@ -325,7 +422,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "9fb50fbd2b2a05953882ebe687b5107bcc38d4a6ffc4e763f9f0fb8c05b799c1",
+          "hash": "701b9778542f7f63971e55910c14f478aa341e866a8b7a856c0bf804ae8ed1f7",
           "path": "SECURITY.md"
         },
         {
@@ -333,8 +430,12 @@
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "558df601d8b337c993eb18afff130ce691a2c9bda1bca40d924760bd7891a26f",
+          "hash": "b5709cfff635f2d8d97c88406692d2b086f1beb1bd47dcba5b3c0586b26f7189",
           "path": "pyproject.toml"
+        },
+        {
+          "hash": "427eca7854069f52eb7146669335a47ed4c5e2b5a382883954b8a7db71f5e3b6",
+          "path": "uv.lock"
         },
         {
           "hash": "fa0a3d728075726553d5597dd04dce6118a6f7fbcf51628e5cd8be8f8fd801cf",
@@ -1008,7 +1109,7 @@
             "verdict",
             "write_run"
           ],
-          "hash": "0f7e35782e14477d6c415b095c120a98042a5477f07031816909d33cbb033a6e",
+          "hash": "dd2f88f5de7a1ba514d17f028fbfb8a750bb1b838ba6b99ce160fee3fbc5affa",
           "importOrder": [
             "tools/audition_receipt.py",
             "tests/flac_info.py",
@@ -1029,7 +1130,7 @@
             "say",
             "words"
           ],
-          "hash": "3f042b8210abaae28f00cd32ca3d944bc8c214616540f9c7113b6fd90ab9bbcb",
+          "hash": "40e5c787889e7a6446947ae60ea5f7b3fda22126d6b64d09701635dd9460262f",
           "importsFiles": [
             "tools/dialogue_receipt.py"
           ],
@@ -1049,6 +1150,15 @@
             "tests/flac_info.py"
           ],
           "path": "tests/test_flac_info.py",
+          "pytestStyle": true,
+          "testFramework": "unittest"
+        },
+        {
+          "hash": "fad33343766241a0577cccb9eed41b2bb8182872a37f5c87b1e3c47e53cf0a24",
+          "names": [
+            "fuzz/fuzz_fx_dub.py"
+          ],
+          "path": "tests/test_fuzz_corpus.py",
           "pytestStyle": true,
           "testFramework": "unittest"
         },
@@ -1108,7 +1218,7 @@
           "exports": [
             "build_one_of_each"
           ],
-          "hash": "95045bf5c35b58761e42e2fa5e391cefb256eb5edac169939f9d64df918df67c",
+          "hash": "802c45c20e4eaa188705df573774080506801924e61a90539aa1320fd7af2a61",
           "importsFiles": [
             "tests/graph_lint.py",
             "tools/vo_graphs.py"
@@ -1125,7 +1235,7 @@
             "double_fire_problems",
             "parse_triggers"
           ],
-          "hash": "c91bdb4afbdb2db6031f25e8ac29cdf1e121677973a71c843c630df14e7412a5",
+          "hash": "fb4cf1423b0679ce4f2e9fa7532897b451845be96a6b9ccf43f2c3124d33dd37",
           "path": "tests/test_workflows.py",
           "pytestStyle": true,
           "testFramework": "unittest"
@@ -1139,13 +1249,31 @@
       "origin": "authored",
       "role": "test",
       "testRunners": [
+        "pytest",
         "unittest"
       ],
       "testedBy": 0,
-      "unresolvedSites": 0
+      "unresolvedNamed": [
+        {
+          "path": "tests/test_fuzz_corpus.py",
+          "specifier": "audition_receipt",
+          "why": "unplaced"
+        },
+        {
+          "path": "tests/test_fuzz_corpus.py",
+          "specifier": "dialogue_receipt",
+          "why": "unplaced"
+        },
+        {
+          "path": "tests/test_fuzz_corpus.py",
+          "specifier": "flac_info",
+          "why": "unplaced"
+        }
+      ],
+      "unresolvedSites": 7
     },
     {
-      "dynamicReads": 0,
+      "dynamicReads": 1,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
@@ -1179,44 +1307,49 @@
             {
               "in": "check_run",
               "kind": "except",
-              "line": 245
+              "line": 247
             },
             {
               "in": "check_run",
               "kind": "except",
-              "line": 293
+              "line": 295
             },
             {
               "in": "check_run",
               "kind": "except",
-              "line": 335
+              "line": 337
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 438
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 435
+              "line": 439
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 437
+              "line": 441
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 452
+              "line": 456
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 454
+              "line": 458
             },
             {
               "kind": "raise",
-              "line": 465
+              "line": 469
             }
           ],
-          "hash": "2ff09727a822cd1249c7b3ff9ca9800553551cd7b7b5bfac95051a539792ca34",
+          "hash": "83dde2360c1ad15a692ddf501b4a51aab32e4503811d30ba2727daeaa4585bca",
           "importsFiles": [
             "tools/media_probe.py"
           ],
@@ -1225,21 +1358,21 @@
             {
               "calls": [
                 {
-                  "line": 244,
+                  "line": 246,
                   "name": "parse_streaminfo",
                   "target": {
                     "file": "tools/media_probe.py"
                   }
                 },
                 {
-                  "line": 292,
+                  "line": 294,
                   "name": "parse_lufs",
                   "target": {
                     "file": "tools/media_probe.py"
                   }
                 },
                 {
-                  "line": 334,
+                  "line": 336,
                   "name": "probe_mp4",
                   "target": {
                     "file": "tools/media_probe.py"
@@ -1254,7 +1387,7 @@
             {
               "calls": [
                 {
-                  "line": 244,
+                  "line": 246,
                   "name": "parse_streaminfo",
                   "target": {
                     "file": "tools/media_probe.py"
@@ -1262,7 +1395,7 @@
                   "via": "check_run"
                 },
                 {
-                  "line": 292,
+                  "line": 294,
                   "name": "parse_lufs",
                   "target": {
                     "file": "tools/media_probe.py"
@@ -1270,7 +1403,7 @@
                   "via": "check_run"
                 },
                 {
-                  "line": 334,
+                  "line": 336,
                   "name": "probe_mp4",
                   "target": {
                     "file": "tools/media_probe.py"
@@ -1298,60 +1431,70 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 58
+              "line": 59
             },
             {
-              "in": "main",
+              "in": "_finite_or",
               "kind": "except",
-              "line": 288
+              "line": 109
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 290
+              "line": 305
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 293
+              "line": 306
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 295
+              "line": 308
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 301
+              "line": 311
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 303
+              "line": 313
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 307
+              "line": 319
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 309
+              "line": 321
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 335
+              "line": 325
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 337
+              "line": 327
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 354
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 356
             }
           ],
-          "hash": "919e4b9223bc0d304b6673622e9bdaffcabfd5f4c6612fd8c002fb5f6faefffe",
+          "hash": "4068a4808b59a2a8e19466b50fcf7cd07ae5ba0c7493fe934ba2cd549deaf696",
           "importsFiles": [
             "tools/__init__.py",
             "tools/verify.py"
@@ -1361,7 +1504,7 @@
             {
               "calls": [
                 {
-                  "line": 98,
+                  "line": 99,
                   "name": "align_lines",
                   "target": {
                     "file": "tools/__init__.py"
@@ -1376,27 +1519,27 @@
             {
               "calls": [
                 {
-                  "line": 130,
+                  "line": 147,
                   "name": "align_lines",
                   "target": {
                     "file": "tools/__init__.py"
                   }
                 },
                 {
-                  "line": 157,
+                  "line": 174,
                   "name": "check_no_invented_speech",
                   "target": {
                     "file": "tools/__init__.py"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 132,
                   "name": "as_dict",
                   "target": null,
                   "via": "record_check"
                 },
                 {
-                  "line": 213,
+                  "line": 229,
                   "name": "casting_map",
                   "target": {
                     "file": "tools/__init__.py"
@@ -1411,7 +1554,7 @@
             {
               "calls": [
                 {
-                  "line": 130,
+                  "line": 147,
                   "name": "align_lines",
                   "target": {
                     "file": "tools/__init__.py"
@@ -1419,7 +1562,7 @@
                   "via": "check_dialogue"
                 },
                 {
-                  "line": 157,
+                  "line": 174,
                   "name": "check_no_invented_speech",
                   "target": {
                     "file": "tools/__init__.py"
@@ -1427,13 +1570,13 @@
                   "via": "check_dialogue"
                 },
                 {
-                  "line": 120,
+                  "line": 132,
                   "name": "as_dict",
                   "target": null,
                   "via": "record_check"
                 },
                 {
-                  "line": 213,
+                  "line": 229,
                   "name": "casting_map",
                   "target": {
                     "file": "tools/__init__.py"
@@ -1458,50 +1601,65 @@
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 24
+              "line": 25
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 26
+              "line": 27
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 28
+              "line": 29
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 32
+              "line": 33
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 42
+              "line": 38
+            },
+            {
+              "in": "parse_streaminfo",
+              "kind": "raise",
+              "line": 48
             },
             {
               "in": "probe_mp4",
               "kind": "raise",
-              "line": 60
+              "line": 66
             },
             {
               "in": "probe_mp4",
               "kind": "raise",
-              "line": 62
+              "line": 68
             },
             {
               "in": "probe_mp4",
               "kind": "raise",
-              "line": 74
+              "line": 80
             },
             {
               "in": "parse_lufs",
               "kind": "raise",
-              "line": 132
+              "line": 145
+            },
+            {
+              "in": "parse_lufs",
+              "kind": "raise",
+              "line": 148
+            },
+            {
+              "in": "parse_lufs",
+              "kind": "raise",
+              "line": 151
             }
           ],
-          "hash": "b22f62ea0ef3ba2ae1aba5454aa59363e0446f5407f8e6c6bc1c3d042e449751",
+          "hash": "a0fe6cf4aaf546fcbb21b0acc688f2e9a261afe238460d03770da8a7cfa6466f",
           "path": "tools/media_probe.py"
         },
         {
@@ -1520,12 +1678,17 @@
           ],
           "failurePaths": [
             {
+              "in": "_parse_time",
+              "kind": "except",
+              "line": 245
+            },
+            {
               "in": "normalize_words",
               "kind": "raise",
-              "line": 275
+              "line": 292
             }
           ],
-          "hash": "778af721c7b170cbcc755626a8b13b7d6ba7c7507d5eb51d89b486e49fbebb26",
+          "hash": "d12c40c162d6bffba4805e182cd158ce9d5454136b8a063eba4fd44daf73db05",
           "path": "tools/verify.py"
         },
         {
@@ -1551,45 +1714,55 @@
             {
               "in": "elevenlabs_sfx",
               "kind": "raise",
-              "line": 144
+              "line": 146
             },
             {
               "in": "elevenlabs_sfx",
               "kind": "raise",
-              "line": 148
+              "line": 150
             },
             {
               "in": "elevenlabs_sfx",
               "kind": "raise",
-              "line": 153
+              "line": 155
             },
             {
               "in": "elevenlabs_sfx",
               "kind": "raise",
-              "line": 157
+              "line": 159
             },
             {
               "in": "splice",
               "kind": "raise",
-              "line": 183
+              "line": 185
             },
             {
               "in": "gap_closing_spans",
               "kind": "raise",
-              "line": 264
+              "line": 266
             },
             {
               "in": "place_exact",
               "kind": "raise",
-              "line": 322
+              "line": 325
+            },
+            {
+              "in": "place_exact",
+              "kind": "raise",
+              "line": 327
+            },
+            {
+              "in": "place_exact",
+              "kind": "raise",
+              "line": 330
             },
             {
               "in": "mix_dialogue_anchored",
               "kind": "raise",
-              "line": 446
+              "line": 458
             }
           ],
-          "hash": "276871ff7c81096ff8780f82d491512f5345b04506c2032618b3033c1bde182f",
+          "hash": "d19757ad4963c23a8628c8218dd11d6ac53319a3044c2a68f639b20c2a6e0e34",
           "path": "tools/vo_graphs.py"
         }
       ],
@@ -1601,17 +1774,18 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 6,
+          "reads": 5,
           "where": [
             "caller"
           ],
           "writes": 2
         }
       ],
-      "outsideReads": 6,
+      "outsideReads": 5,
       "outsideWrites": 2,
       "role": "code",
       "testRunners": [
+        "pytest",
         "unittest"
       ],
       "testedBy": 5,
@@ -1680,6 +1854,30 @@
           "dir": "",
           "job": "verify",
           "programs": [
+            "uv"
+          ],
+          "step": "Install locked dev toolchain"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "uv"
+          ],
+          "step": "Lint with ruff"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
+            "uv"
+          ],
+          "step": "Run pytest"
+        },
+        {
+          "dir": "",
+          "job": "verify",
+          "programs": [
             "npx"
           ],
           "step": "Atlas check"
@@ -1688,32 +1886,32 @@
           "dir": "",
           "job": "verify",
           "programs": [
-            "python"
-          ],
-          "step": "Install tooling"
-        },
-        {
-          "dir": "",
-          "job": "verify",
-          "programs": [
-            "./verify.sh",
-            "chmod"
+            "chmod",
+            "uv"
           ],
           "step": "Verify"
         },
         {
           "dir": "",
-          "job": "audit",
+          "job": "compat-py310",
           "programs": [
             "python"
           ],
-          "step": "Install pip-audit"
+          "step": "Run stdlib unit tests on Python 3.10 floor"
         },
         {
           "dir": "",
           "job": "audit",
           "programs": [
-            "pip-audit"
+            "uv"
+          ],
+          "step": "Install locked dev toolchain"
+        },
+        {
+          "dir": "",
+          "job": "audit",
+          "programs": [
+            "uv"
           ],
           "step": "Audit the build + test toolchain"
         },
@@ -1721,9 +1919,17 @@
           "dir": "",
           "job": "audit",
           "programs": [
-            "python"
+            "uv"
           ],
           "step": "Runtime dependency list must stay empty"
+        },
+        {
+          "dir": "site",
+          "job": "audit",
+          "programs": [
+            "npm"
+          ],
+          "step": "Audit site npm dependencies"
         }
       ],
       "elsewhere": [],
@@ -1748,21 +1954,6 @@
             {
               "ranges": [
                 {
-                  "from": "3.10",
-                  "range": ">=3.10.0 <3.11.0-0"
-                },
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "1",
-              "uses": "actions/setup-python",
-              "version": "${{ matrix.python-version }}"
-            },
-            {
-              "ranges": [
-                {
                   "from": "22",
                   "range": ">=22.0.0 <23.0.0-0"
                 }
@@ -1770,6 +1961,35 @@
               "step": "Set up Node for Atlas",
               "uses": "actions/setup-node",
               "version": "22"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "compat-py310",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "3.10",
+                  "range": ">=3.10.0 <3.11.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-python",
+              "version": "3.10"
             }
           ]
         },
@@ -1792,13 +2012,13 @@
             {
               "ranges": [
                 {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
                 }
               ],
-              "step": "1",
-              "uses": "actions/setup-python",
-              "version": "3.12"
+              "step": "Set up Node for site audit",
+              "uses": "actions/setup-node",
+              "version": "22"
             }
           ]
         }
@@ -1830,7 +2050,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 15
+          "files": 16
         },
         {
           "boundary": "tools",
@@ -1861,6 +2081,14 @@
       "runs": [
         {
           "directory": true,
+          "job": "compat-py310",
+          "matched": true,
+          "path": "tests/",
+          "runKind": "executes",
+          "via": "unittest"
+        },
+        {
+          "directory": true,
           "job": "verify",
           "matched": true,
           "path": "tests/",
@@ -1888,13 +2116,25 @@
       "stages": [],
       "tests": [
         {
-          "files": 15,
+          "files": 13,
+          "job": "verify",
+          "runner": "pytest",
+          "step": "Run pytest"
+        },
+        {
+          "files": 16,
           "job": "verify",
           "runner": "unittest",
           "step": "Verify",
           "through": [
             "verify.sh"
           ]
+        },
+        {
+          "files": 16,
+          "job": "compat-py310",
+          "runner": "unittest",
+          "step": "Run stdlib unit tests on Python 3.10 floor"
         }
       ],
       "triggers": [
@@ -1905,6 +2145,7 @@
             "atlas/**",
             "docs/assets/**",
             "docs/scenes/**",
+            "fuzz/**",
             "kb/**",
             "pyproject.toml",
             "site/astro.config.mjs",
@@ -1912,6 +2153,7 @@
             "site/package.json",
             "tests/**",
             "tools/**",
+            "uv.lock",
             "verify.sh",
             "workflows/**"
           ]
@@ -1926,6 +2168,7 @@
             "atlas/**",
             "docs/assets/**",
             "docs/scenes/**",
+            "fuzz/**",
             "kb/**",
             "pyproject.toml",
             "site/astro.config.mjs",
@@ -1933,6 +2176,7 @@
             "site/package.json",
             "tests/**",
             "tools/**",
+            "uv.lock",
             "verify.sh",
             "workflows/**"
           ]
@@ -1941,10 +2185,31 @@
           "event": "workflow_dispatch"
         }
       ],
+      "unresolvedChecks": [
+        {
+          "job": "audit",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Install locked dev toolchain",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "verify",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Install locked dev toolchain",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        }
+      ],
       "uses": [
         "actions/checkout",
         "actions/setup-node",
-        "actions/setup-python"
+        "actions/setup-python",
+        "astral-sh/setup-uv"
       ],
       "usesWorkflowToken": false
     },
@@ -2097,16 +2362,24 @@
           "dir": "",
           "job": "build",
           "programs": [
-            "python"
+            "uv"
           ],
-          "step": "Install build tooling"
+          "step": "Install locked dev toolchain"
         },
         {
           "dir": "",
           "job": "build",
           "programs": [
-            "./verify.sh",
-            "chmod"
+            "echo"
+          ],
+          "step": "Resolve tag"
+        },
+        {
+          "dir": "",
+          "job": "build",
+          "programs": [
+            "chmod",
+            "uv"
           ],
           "step": "Verify before building"
         },
@@ -2114,7 +2387,7 @@
           "dir": "",
           "job": "build",
           "programs": [
-            "python"
+            "uv"
           ],
           "step": "Check distribution metadata"
         },
@@ -2123,39 +2396,47 @@
           "job": "build",
           "programs": [
             "echo",
-            "python",
-            "test"
+            "test",
+            "uv"
           ],
           "step": "Version matches tag"
         },
         {
+          "job": "stage-draft",
+          "programs": [
+            "cat",
+            "sha256sum"
+          ],
+          "step": "Generate SHA256SUMS"
+        },
+        {
           "dir": "",
-          "job": "publish",
+          "job": "stage-draft",
+          "programs": [
+            "cosign"
+          ],
+          "step": "Sign artifacts with keyless Cosign"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "1",
+            "gh"
+          ],
+          "step": "Create draft release and upload signed artifacts"
+        },
+        {
+          "dir": "",
+          "job": "publish-release",
           "programs": [
             "gh"
           ],
-          "step": "Attach artifacts to the GitHub Release"
+          "step": "Seal immutable GitHub Release"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
-      "gated": [
-        {
-          "jobs": [
-            "build",
-            "publish"
-          ],
-          "pushes": false,
-          "sends": [
-            "assets:file:dist/*",
-            "assets:files"
-          ],
-          "stages": [],
-          "when": {
-            "event": "release"
-          }
-        }
-      ],
       "jobs": [
         {
           "basis": "declared",
@@ -2171,18 +2452,21 @@
                 "os": "linux"
               }
             }
-          ],
-          "setup": [
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "stage-draft",
+          "runsOn": [
             {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
+              "labels": [
+                "ubuntu-latest"
               ],
-              "step": "1",
-              "uses": "actions/setup-python",
-              "version": "3.12"
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         },
@@ -2192,6 +2476,22 @@
             "name": "release"
           },
           "name": "publish",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-release",
           "runsOn": [
             {
               "labels": [
@@ -2217,6 +2517,7 @@
       ],
       "name": "release",
       "permissions": [
+        "attestations:write",
         "contents:read",
         "contents:write",
         "id-token:write"
@@ -2231,7 +2532,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 15
+          "files": 16
         },
         {
           "boundary": "tools",
@@ -2277,6 +2578,10 @@
       "runsCount": 2,
       "secrets": [],
       "sends": {
+        "assets": [
+          "file:dist/*",
+          "files"
+        ],
         "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
@@ -2286,12 +2591,12 @@
         "publishesTo": [
           "pypi"
         ],
-        "releases": false
+        "releases": true
       },
       "stages": [],
       "tests": [
         {
-          "files": 15,
+          "files": 16,
           "job": "build",
           "runner": "unittest",
           "step": "Verify before building",
@@ -2302,10 +2607,93 @@
       ],
       "triggers": [
         {
-          "event": "release",
-          "types": [
-            "published"
+          "event": "push",
+          "tags": [
+            "v*"
           ]
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "unresolvedChecks": [
+        {
+          "job": "build",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.10",
+          "rule": "D1-python",
+          "step": "Install locked dev toolchain",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        }
+      ],
+      "uses": [
+        "actions/attest-build-provenance",
+        "actions/checkout",
+        "actions/download-artifact",
+        "actions/upload-artifact",
+        "astral-sh/setup-uv",
+        "pypa/gh-action-pypi-publish",
+        "sigstore/cosign-installer"
+      ],
+      "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "19 20 * * 1",
+          "event": "schedule"
         },
         {
           "event": "workflow_dispatch"
@@ -2313,12 +2701,11 @@
       ],
       "uses": [
         "actions/checkout",
-        "actions/download-artifact",
-        "actions/setup-python",
         "actions/upload-artifact",
-        "pypa/gh-action-pypi-publish"
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
       ],
-      "usesWorkflowToken": true
+      "usesWorkflowToken": false
     },
     {
       "checksCount": 0,
@@ -2407,6 +2794,11 @@
   ],
   "edges": [
     {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "tools"
+    },
+    {
       "from": "tests",
       "fromTests": true,
       "kind": "file",
@@ -2415,8 +2807,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "8ce8ec9914a49a35fa4725e0d9310383f38ade94",
-    "tracked": 178
+    "commit": "80db4bd5e907053b2125d229e76170a351889495",
+    "tracked": 184
   },
   "landings": [
     {
@@ -2602,6 +2994,18 @@
         }
       ],
       "target": "docs/scenes/night-street.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_fuzz_corpus.py",
+          "call": "open",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "fuzz/fuzz_fx_dub.py",
       "writers": []
     },
     {
@@ -2885,7 +3289,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door ci, job audit, step Audit site npm dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],
@@ -2946,6 +3350,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 15,
+  "testFiles": 16,
   "unassigned": []
 }

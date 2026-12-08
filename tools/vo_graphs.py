@@ -24,6 +24,8 @@ That is what makes re-mixing free and deterministic.
 
 from __future__ import annotations
 
+import math
+
 #: ElevenLabs is the only 48 kHz-native TTS on the platform; every local engine
 #: decodes 24 kHz mono. ByteDance can be asked for 48 kHz explicitly.
 RUNTIME_SAMPLE_RATE = 48000
@@ -140,7 +142,7 @@ def elevenlabs_sfx(text, prefix, duration=1.0, loop=False, prompt_influence=0.3,
     negations ("no music", "without reverb").
     """
     duration = float(duration)
-    if duration < 0.5:
+    if not math.isfinite(duration) or duration < 0.5:
         raise ValueError(
             "duration {0} is below ElevenLabsTextToSoundEffects floor of 0.5 s"
             .format(duration))
@@ -149,7 +151,7 @@ def elevenlabs_sfx(text, prefix, duration=1.0, loop=False, prompt_influence=0.3,
             "duration {0} exceeds ElevenLabsTextToSoundEffects max of 30 s"
             .format(duration))
     influence = float(prompt_influence)
-    if not 0.0 <= influence <= 1.0:
+    if not (math.isfinite(influence) and 0.0 <= influence <= 1.0):
         raise ValueError(
             "prompt_influence {0} must be in 0..1".format(influence))
     allowed_formats = ("opus_48000_192", "mp3_44100_192")
@@ -317,7 +319,13 @@ def place_exact(storage_key, at_seconds, clip_seconds, total_seconds, prefix,
     1.415 s, which would have put the mouth 2.3 s early on a paid run.
     """
     lead = float(at_seconds)
-    tail = float(total_seconds) - lead - float(clip_seconds)
+    clip_s = float(clip_seconds)
+    total_s = float(total_seconds)
+    if not (math.isfinite(lead) and math.isfinite(clip_s) and math.isfinite(total_s)):
+        raise ValueError("place_exact timings must be finite")
+    if lead < 0 or clip_s < 0:
+        raise ValueError("place_exact timings must be non-negative")
+    tail = total_s - lead - clip_s
     if tail < 0:
         raise ValueError(
             "clip does not fit: {0}s at {1}s exceeds a {2}s timeline".format(
@@ -442,7 +450,11 @@ def mix_dialogue_anchored(bed_key, vo_key, prefix, vo_gain_db=7, bed_gain_db=-12
     a meter, never from a remembered number: two engines measured 6.7 dB apart on
     the same line.
     """
-    if not AUDIOMIX_GAIN_MIN_DB <= bed_gain_db <= AUDIOMIX_GAIN_MAX_DB:
+    if (
+        isinstance(bed_gain_db, bool)
+        or not isinstance(bed_gain_db, (int, float))
+        or not (math.isfinite(bed_gain_db) and AUDIOMIX_GAIN_MIN_DB <= bed_gain_db <= AUDIOMIX_GAIN_MAX_DB)
+    ):
         raise ValueError(
             "bed_gain_db {0} is outside AudioMix's {1}..{2} dB range; put it "
             "through AudioAdjustVolume instead".format(
