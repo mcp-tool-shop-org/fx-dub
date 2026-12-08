@@ -194,7 +194,6 @@ class PackageVersionTests(unittest.TestCase):
         self.assertEqual(ns.get("__version__"), self._pyproject_version())
 
     def test_version_is_pep440_release(self):
-        import re
         self.assertRegex(self._pyproject_version(), r"^\d+\.\d+\.\d+$")
 
 

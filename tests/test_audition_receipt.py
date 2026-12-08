@@ -308,7 +308,8 @@ class SceneFlagContractTests(unittest.TestCase):
     """
 
     def _run(self, argv):
-        import contextlib, io
+        import contextlib
+        import io
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = audition_receipt.main(argv)

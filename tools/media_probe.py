@@ -12,6 +12,7 @@ will report a confident wrong answer. See ``kb/fxdub.db`` traps.
 
 from __future__ import annotations
 
+import math
 import re
 import struct
 
@@ -31,6 +32,11 @@ def parse_streaminfo(data: bytes) -> dict:
     if block_type != 0:
         raise ValueError(
             "first metadata block is type {0}, expected STREAMINFO (0)".format(block_type)
+        )
+    block_len = int.from_bytes(data[5:8], "big")
+    if block_len < 34:
+        raise ValueError(
+            "STREAMINFO block declares {0} bytes, minimum is 34".format(block_len)
         )
     body = data[8:8 + 34]
     packed = int.from_bytes(body[10:18], "big")
@@ -63,7 +69,7 @@ def probe_mp4(data: bytes) -> dict:
 
     atoms = []
     offset = 0
-    while offset < len(data) - 8:
+    while offset <= len(data) - 8:
         size = struct.unpack(">I", data[offset:offset + 4])[0]
         kind = data[offset + 4:offset + 8].decode("latin1", "replace")
         atoms.append({"type": kind, "size": size})
@@ -76,26 +82,34 @@ def probe_mp4(data: bytes) -> dict:
     movie_timescale = None
     movie_duration = None
     index = data.find(b"mvhd")
-    if index > 0:
+    if index > 0 and index + 5 <= len(data):
         version = data[index + 4]
         if version == 0:
-            movie_timescale, movie_duration = struct.unpack(">II", data[index + 12:index + 20])
-        else:
+            if index + 20 <= len(data):
+                movie_timescale, movie_duration = struct.unpack(">II", data[index + 12:index + 20])
+        elif index + 32 <= len(data):
             movie_timescale = struct.unpack(">I", data[index + 20:index + 24])[0]
             movie_duration = struct.unpack(">Q", data[index + 24:index + 32])[0]
 
     handlers = [
         data[m.start() + 12:m.start() + 16].decode("latin1", "replace")
         for m in re.finditer(b"hdlr", data)
+        if m.start() + 16 <= len(data)
     ]
 
     tracks = []
     for match in re.finditer(b"mdhd", data):
         k = match.start()
+        if k + 5 > len(data):
+            continue
         version = data[k + 4]
         if version == 0:
+            if k + 24 > len(data):
+                continue
             timescale, duration = struct.unpack(">II", data[k + 16:k + 24])
         else:
+            if k + 40 > len(data):
+                continue
             timescale = struct.unpack(">I", data[k + 28:k + 32])[0]
             duration = struct.unpack(">Q", data[k + 32:k + 40])[0]
         tracks.append({
@@ -106,7 +120,7 @@ def probe_mp4(data: bytes) -> dict:
 
     frame_count = None
     m = re.search(b"stsz", data)
-    if m:
+    if m and m.start() + 16 <= len(data):
         _, frame_count = struct.unpack(">II", data[m.start() + 8:m.start() + 16])
 
     return {
@@ -127,7 +141,12 @@ def parse_lufs(text: str) -> float:
 
     The in-graph meter writes ``Integrated Loudness: -12.32 LUFS`` via SaveText.
     """
+    if not isinstance(text, str):
+        raise TypeError("parse_lufs expects str")
     match = re.search(r"Integrated Loudness:\s*(-?\d+(?:\.\d+)?)\s*LUFS", text)
     if not match:
         raise ValueError("no 'Integrated Loudness: <n> LUFS' line in manifest")
-    return float(match.group(1))
+    value = float(match.group(1))
+    if not math.isfinite(value):
+        raise ValueError("non-finite Integrated Loudness value in manifest")
+    return value

@@ -121,7 +121,7 @@ def _is_inside_tree(rel: str) -> bool:
 
 
 def _find(run_dir: str, pattern: str) -> str | None:
-    hits = sorted(glob.glob(os.path.join(run_dir, pattern)))
+    hits = sorted(glob.glob(os.path.join(glob.escape(run_dir), pattern)))
     return hits[0] if hits else None
 
 
@@ -156,7 +156,7 @@ def caption_person_count(text: str) -> int | None:
     silence is not a claim, and a heuristic that guesses would fail closed on
     every ordinary caption.
     """
-    if not text:
+    if not isinstance(text, str) or not text:
         return None
     words = re.findall(r"[a-z]+", text.lower())
     best = None
@@ -178,7 +178,9 @@ def scene_on_frame_count(scene: dict) -> int | None:
     A legacy string value is read for the words "on-frame" / "off-frame", which
     the night-street contract already carried before the field existed.
     """
-    cast = (scene or {}).get("cast")
+    if not isinstance(scene, dict):
+        return None
+    cast = scene.get("cast")
     if not isinstance(cast, dict) or not cast:
         return None
     visible = 0
@@ -432,6 +434,8 @@ def main(argv=None) -> int:
         try:
             with open(args.scene_path, encoding="utf-8") as handle:
                 scene = json.load(handle)
+            if not isinstance(scene, dict):
+                raise ValueError("scene contract must be a JSON object")
         except (OSError, ValueError) as exc:
             if args.debug:
                 raise

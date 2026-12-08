@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 
 # The alignment core lives in fxdub.verify — the DECLARED public API. This CLI is
@@ -99,6 +100,17 @@ def align(scene_lines: list[dict], words: list[dict]) -> tuple[list[dict], list[
     return result.matched, result.unconsumed
 
 
+def _finite_or(value, default: float) -> float:
+    """Coerce a numeric setting to a finite float or fall back to ``default``."""
+    if value is None or isinstance(value, bool):
+        return default
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return default
+    return parsed if math.isfinite(parsed) else default
+
+
 def check_dialogue(scene: dict, words: list[dict], only_speaker: str | None = None) -> dict:
     """Return {'checks': [...], 'measured': {...}} — never raises on bad input.
 
@@ -119,13 +131,18 @@ def check_dialogue(scene: dict, words: list[dict], only_speaker: str | None = No
         """Append a verdict the public API computed, in this receipt's row shape."""
         checks.append(check.as_dict())
 
-    lines = scene.get("lines", []) or []
+    if not isinstance(scene, dict):
+        scene = {}
+    raw_lines = scene.get("lines", [])
+    lines = [ln for ln in (raw_lines if isinstance(raw_lines, list) else []) if isinstance(ln, dict)]
     if only_speaker is not None:
         lines = [ln for ln in lines if ln.get("speaker") == only_speaker]
         measured["only_speaker"] = only_speaker
-    max_gap = float(scene.get("max_gap_within_line_s", DEFAULT_MAX_GAP_WITHIN_LINE_S))
-    min_turn_gap = float(scene.get("min_gap_between_speakers_s", DEFAULT_MIN_GAP_BETWEEN_SPEAKERS_S))
-    clip_s = float(scene.get("clip_duration_s", DEFAULT_CLIP_DURATION_S))
+    max_gap = _finite_or(scene.get("max_gap_within_line_s"), DEFAULT_MAX_GAP_WITHIN_LINE_S)
+    min_turn_gap = _finite_or(
+        scene.get("min_gap_between_speakers_s"), DEFAULT_MIN_GAP_BETWEEN_SPEAKERS_S
+    )
+    clip_s = _finite_or(scene.get("clip_duration_s"), DEFAULT_CLIP_DURATION_S)
 
     result = verify.align_lines(lines, words)
     matched, unconsumed = result.matched, result.unconsumed
@@ -174,11 +191,10 @@ def check_dialogue(scene: dict, words: list[dict], only_speaker: str | None = No
     #: far enough apart that the second half ran into the next character's cue.
     straggles = []
     for line in found:
-        budget = line.get("max_gap_s")
-        budget = max_gap if budget is None else float(budget)
+        budget = _finite_or(line.get("max_gap_s"), max_gap)
         if line["max_internal_gap_s"] > budget:
             straggles.append("{0!r} holds {1:.2f}s mid-line (budget {2:.2f}s)".format(
-                line["text"][:32], line["max_internal_gap_s"], budget))
+                (line.get("text") or "")[:32], line["max_internal_gap_s"], budget))
     record(
         "no_internal_straggle",
         not straggles,
@@ -285,12 +301,14 @@ def main(argv=None) -> int:
     try:
         with open(args.scene, "r", encoding="utf-8") as handle:
             scene = json.load(handle)
+        if not isinstance(scene, dict):
+            raise ValueError("scene contract must be a JSON object")
     except FileNotFoundError:
         if args.debug:
             raise
         return _fail("scene_not_found", "No scene file at {0!r}.".format(args.scene),
                      "Scenes live in docs/scenes/. Pass the path to the .json, not the scene name.")
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, ValueError) as exc:
         if args.debug:
             raise
         return _fail("scene_malformed", "{0} is not valid JSON: {1}".format(args.scene, exc),
@@ -304,7 +322,7 @@ def main(argv=None) -> int:
         return _fail("words_not_found", "No transcript at {0!r}.".format(args.words),
                      "Produce one with vo_graphs.transcribe() and save output slot 2 "
                      "(the word list) via SaveText.")
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, TypeError, ValueError) as exc:
         if args.debug:
             raise
         return _fail("words_malformed", "{0} is not valid JSON: {1}".format(args.words, exc),
@@ -313,7 +331,8 @@ def main(argv=None) -> int:
     # A contract with no lines in it passes every check vacuously, which is the
     # most dangerous possible result: it looks like success. Catch it here — a
     # misspelled --only-speaker is a bad invocation, not a clean stem.
-    cast = [ln.get("speaker") for ln in (scene.get("lines") or [])]
+    raw_lines = scene.get("lines") if isinstance(scene, dict) else None
+    cast = [ln.get("speaker") for ln in (raw_lines if isinstance(raw_lines, list) else []) if isinstance(ln, dict)]
     if not cast:
         return _fail("empty_contract", "{0} has no lines.".format(args.scene),
                      "A scene needs a 'lines' array of {speaker, text} objects.")

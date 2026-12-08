@@ -217,7 +217,7 @@ class Check:
 # Normalization
 # --------------------------------------------------------------------------
 
-def normalize_text(text: str) -> list[str]:
+def normalize_text(text: str | None) -> list[str]:
     """Split text into comparable word tokens.
 
     Lowercases, drops punctuation, keeps apostrophes, collapses whitespace::
@@ -225,10 +225,27 @@ def normalize_text(text: str) -> list[str]:
         >>> normalize_text("Not bad. Can't complain!")
         ['not', 'bad', "can't", 'complain']
 
-    ``None`` and ``""`` both yield ``[]``. This is the *only* text comparison in
-    the API: two words are the same word when their normalized forms are equal.
+    ``None``, non-string values, and ``""`` all yield ``[]``. This is the *only*
+    text comparison in the API: two words are the same word when their normalized
+    forms are equal.
     """
-    return [w for w in _PUNCT.sub(" ", (text or "").lower()).split() if w]
+    if not isinstance(text, str) or not text:
+        return []
+    return [w for w in _PUNCT.sub(" ", text.lower()).split() if w]
+
+
+def _parse_time(value: Any) -> float | None:
+    """Coerce a word timestamp to a finite float, defaulting ``None`` to ``0.0``."""
+    if value is None:
+        return 0.0
+    if isinstance(value, bool):
+        return None
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return None
+    # Check finiteness in pure Python (NaN != NaN, inf - inf is NaN) without adding an import.
+    return parsed if (parsed == parsed and (parsed - parsed) == 0.0) else None
 
 
 def normalize_words(raw: Any) -> list[Word]:
@@ -283,15 +300,24 @@ def normalize_words(raw: Any) -> list[Word]:
             continue
         if entry.get("type") not in (None, "word"):
             continue
-        tokens = normalize_text(entry.get("text", ""))
+        raw_text = entry.get("text", "")
+        if not isinstance(raw_text, str):
+            continue
+        tokens = normalize_text(raw_text)
         if not tokens:
             continue
+        start = _parse_time(entry.get("start", 0.0))
+        end = _parse_time(entry.get("end", 0.0))
+        if start is None or end is None:
+            continue
+        raw_speaker = entry.get("speaker_id") or entry.get("speaker")
+        speaker = None if raw_speaker is None else str(raw_speaker)
         out.append({
             "text": tokens[0] if len(tokens) == 1 else " ".join(tokens),
             "tokens": tokens,
-            "start": float(entry.get("start", 0.0)),
-            "end": float(entry.get("end", 0.0)),
-            "speaker": entry.get("speaker_id") or entry.get("speaker"),
+            "start": start,
+            "end": end,
+            "speaker": speaker,
         })
     return out
 
@@ -351,7 +377,13 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
     claimed: set[int] = set()
 
     for line in lines:
-        want = normalize_text(line.get("text", ""))
+        if not isinstance(line, dict):
+            continue
+        raw_speaker = line.get("speaker")
+        speaker = None if raw_speaker is None else str(raw_speaker)
+        raw_text = line.get("text")
+        text = raw_text if isinstance(raw_text, str) else ""
+        want = normalize_text(text)
         hit = None
         if want:
             for start in range(cursor, len(flat) - len(want) + 1):
@@ -360,8 +392,8 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
                     break
         if hit is None:
             matched.append({
-                "speaker": line.get("speaker"),
-                "text": line.get("text"),
+                "speaker": speaker,
+                "text": raw_text if isinstance(raw_text, str) or raw_text is None else str(raw_text),
                 "found": False,
             })
             continue
@@ -371,8 +403,8 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
         # widest gap between consecutive tokens inside the line -- the pause check
         gaps = [run[i + 1]["start"] - run[i]["end"] for i in range(len(run) - 1)]
         matched.append({
-            "speaker": line.get("speaker"),
-            "text": line.get("text"),
+            "speaker": speaker,
+            "text": text,
             "max_gap_s": line.get("max_gap_s"),
             "found": True,
             "start": round(run[0]["start"], 3),
@@ -402,9 +434,10 @@ def casting_map(result: AlignResult) -> dict[str, list[str]]:
     for line in result.matched:
         if not line.get("found"):
             continue
+        speaker = line.get("speaker")
         voice = line.get("diarized_speaker")
-        if voice is not None:
-            cast.setdefault(line["speaker"], set()).add(voice)
+        if speaker is not None and voice is not None:
+            cast.setdefault(str(speaker), set()).add(voice)
     return {speaker: sorted(voices) for speaker, voices in cast.items()}
 
 

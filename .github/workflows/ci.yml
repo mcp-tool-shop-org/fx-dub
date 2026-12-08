@@ -6,25 +6,17 @@ name: ci
 # ONE RUN PER COMMIT. `push` is scoped to the default branch because an
 # unrestricted push trigger fires a SECOND full matrix alongside `pull_request`
 # on a PR branch, and a THIRD on the tag at release time — the tag and the main
-# push carry the same SHA. Measured 2026-09-14: five duplicate-SHA pairs in the
-# visible run history (4 × main+tag, 1 × push+pull_request).
-#
-# The previous attempt fixed this in the concurrency group and could not work:
-# `github.head_ref` is empty on a push, so the two events resolved to different
-# group names, and the main/tag pair runs minutes apart where cancel-in-progress
-# never applies at all. The duplicate has to be removed at the trigger — a run
-# that is queued and then cancelled has already spent minutes.
-#
-# Consequence, deliberately accepted: a branch with no open PR gets no automatic
-# run. Use `workflow_dispatch`, or open the PR.
+# push carry the same SHA.
 on:
   push:
     branches: [main]
     paths:
       - 'pyproject.toml'
+      - 'uv.lock'
       - 'tools/**'
       - 'kb/**'
       - 'tests/**'
+      - 'fuzz/**'
       - 'workflows/**'
       - 'docs/scenes/**'
       - 'docs/assets/**'
@@ -37,9 +29,11 @@ on:
   pull_request:
     paths:
       - 'pyproject.toml'
+      - 'uv.lock'
       - 'tools/**'
       - 'kb/**'
       - 'tests/**'
+      - 'fuzz/**'
       - 'workflows/**'
       - 'docs/scenes/**'
       - 'docs/assets/**'
@@ -52,96 +46,91 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # Keyed on the BARE BRANCH NAME, and on a ref rather than a SHA.
-  #
-  # Ref, not SHA: this is what cancels a SUPERSEDED commit's run when you push
-  # again to the same branch — the saving that actually recurs here. A SHA-keyed
-  # group would collapse two events on one commit but could never cancel an older
-  # commit's run, which is strictly worse.
-  #
-  # Bare name, not `github.head_ref || github.ref`: that form resolves to
-  # `refs/heads/x` on a push and `x` on a pull_request, so the two never share a
-  # group. It was applied here as a double-fire fix and did not work.
-  # `github.ref_name` is already the short name on a push, and
-  # `event.pull_request.head.ref` is the same short name on a PR.
-  #
-  # Honest scope: the trigger filter above is what this branch MEASURED as fixing
-  # the duplicate. Since `push` can no longer target a PR branch, the two events
-  # cannot collide here any more, so this expression's collapse behaviour is not
-  # exercised by this configuration — it is belt-and-braces against the filter
-  # being widened later, and against this file being copied as a template.
   group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  # One gate, two versions: the floor declared in requires-python and the
-  # current stable. Two entries, not a matrix sprawl.
   verify:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ['3.10', '3.12']
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+          python-version: '3.12'
 
-      # The committed Atlas map (atlas/) must match the tree. Atlas needs
-      # Node 22 or later, and the map is the same on every cell, so it is
-      # checked on the 3.12 cell only.
+      - name: Install locked dev toolchain
+        run: uv sync --frozen
+
+      - name: Lint with ruff
+        run: uv run ruff check
+
+      - name: Run pytest
+        run: uv run pytest -W error
+
       - name: Set up Node for Atlas
-        if: matrix.python-version == '3.12'
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
 
       - name: Atlas check
-        if: matrix.python-version == '3.12'
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
 
-      - name: Install tooling
-        run: python -m pip install --upgrade build pillow
-
-      # verify.sh IS the gate — test + build + install-smoke. CI runs exactly
-      # what a developer runs locally, so green here means green there.
+      # verify.sh IS the gate — test + build + install-smoke.
       - name: Verify
         run: |
           chmod +x verify.sh
-          ./verify.sh
+          uv run bash ./verify.sh
+
+  # Verify the package and its stdlib-only core run on the declared 3.10 floor
+  # without installing unpinned packages.
+  compat-py310:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.10'
+
+      - name: Run stdlib unit tests on Python 3.10 floor
+        run: python -m unittest discover -s tests
 
   # Dependency scanning. fx-dub ships ZERO runtime dependencies by design, so
-  # this audits the build/test toolchain — the only place a CVE could reach us.
+  # this audits the locked build/test toolchain and the docs site npm lockfile.
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          enable-cache: true
           python-version: '3.12'
 
-      - name: Install pip-audit
-        run: python -m pip install --upgrade pip-audit build
+      - name: Install locked dev toolchain
+        run: uv sync --frozen
 
       - name: Audit the build + test toolchain
-        run: pip-audit --strict --progress-spinner=off
+        run: |
+          uv export --frozen --no-emit-project --no-hashes -o "${RUNNER_TEMP}/uv-audit.txt"
+          uv run pip-audit -r "${RUNNER_TEMP}/uv-audit.txt" --no-deps --disable-pip --strict --progress-spinner=off
 
-      # A regression here would be silent and expensive: an accidental
-      # `dependencies = ["requests"]` would give a package documented as having
-      # no network egress the ability to make one. Assert the list stays empty.
-      # NOTE: this step uses tomllib (3.11+) and is safe only because this job
-      # pins 3.12. Do NOT move it into the `verify` matrix, which includes the
-      # 3.10 floor declared in requires-python — that exact mistake turned CI red
-      # once already, with 3.12 green and 3.10 red on a ModuleNotFoundError.
       - name: Runtime dependency list must stay empty
         run: |
-          python - <<'PY'
+          uv run python - <<'PY'
           import tomllib, sys
           deps = tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', [])
           if deps:
@@ -150,3 +139,12 @@ jobs:
               sys.exit(1)
           print("runtime dependencies: none, as documented")
           PY
+
+      - name: Set up Node for site audit
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Audit site npm dependencies
+        working-directory: site
+        run: npm ci && npm audit --audit-level=high

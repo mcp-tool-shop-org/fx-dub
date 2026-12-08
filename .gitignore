@@ -16,7 +16,9 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-site/.astro/
+.venv/
+.pytest_cache/
+.ruff_cache/
 site/.astro/
 site/dist/
 site/node_modules/

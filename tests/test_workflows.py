@@ -111,6 +111,14 @@ def double_fire_problems(name, triggers):
 
     branches = push.get("branches", "") or ""
     branch_items = push.get("branches[]", [])
+    tags = push.get("tags", "") or ""
+    tag_items = push.get("tags[]", [])
+    tag_only = (bool(tags.strip()) or bool(tag_items)) and not (
+        bool(branches.strip()) or bool(branch_items)
+    )
+    if tag_only and "pull_request" not in triggers:
+        return problems
+
     scoped = bool(branches.strip()) or bool(branch_items)
 
     if not scoped:
@@ -260,6 +268,11 @@ on:
     def test_the_fixed_configuration_passes(self):
         """The control. A detector that fires on the correct shape is noise."""
         self.assertEqual([], double_fire_problems("ci.yml", parse_triggers(self.FIXED)))
+
+    def test_a_tag_only_release_workflow_is_not_flagged(self):
+        """A tag-only `push: tags: ['v*']` without `pull_request` fires once per tag."""
+        text = "name: release\non:\n  push:\n    tags: ['v*']\n  workflow_dispatch:\n"
+        self.assertEqual([], double_fire_problems("release.yml", parse_triggers(text)))
 
     def test_a_release_only_workflow_is_not_flagged(self):
         """release.yml has no push trigger at all and must not be dragged in."""

@@ -4,12 +4,12 @@
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.x   | Yes       |
-| < 1.0   | No — pre-release, superseded by 1.0.0 |
+| 1.2.x   | Yes       |
+| < 1.2   | No — superseded by 1.2.0 |
 
 ## Reporting a Vulnerability
 
-Email: **64996768+mcp-tool-shop@users.noreply.github.com**
+Report a vulnerability privately through [GitHub Security Advisories](https://github.com/mcp-tool-shop-org/fx-dub/security/advisories/new) on this repository, or by email to **64996768+mcp-tool-shop@users.noreply.github.com**.
 
 Include:
 - Description of the vulnerability
@@ -26,7 +26,7 @@ vulnerability.
 |--------|--------|
 | Acknowledge report | 48 hours |
 | Assess severity | 7 days |
-| Release fix | 30 days |
+| Release fix | 90 days |
 
 ## Threat model
 

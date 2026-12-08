@@ -11,7 +11,9 @@ Dates are verification dates; the 30-day freshness rule applies (stale = advisor
 Run:  python kb/build_db.py        (from repo root; writes kb/fxdub.db)
 Query examples: see kb/README.md
 """
-import sqlite3, os, datetime
+import datetime
+import os
+import sqlite3
 
 DB = os.path.join(os.path.dirname(__file__), "fxdub.db")
 
