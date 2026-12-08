@@ -13,6 +13,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT"></a>
   <a href="https://mcp-tool-shop-org.github.io/fx-dub/"><img src="https://img.shields.io/badge/landing-page-blue.svg" alt="Landing page"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/fx-dub"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/fx-dub/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17792"><img src="https://www.bestpractices.dev/projects/17792/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 **Verify a generated dub before anyone hears it.**
