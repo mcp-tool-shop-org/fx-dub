@@ -6,6 +6,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-08
+
 ### Added
 
 - **`vo_graphs.elevenlabs_sfx`** — one-shot SFX builder for
@@ -15,6 +17,28 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   0.5 s raises `ValueError` to match the Comfy schema floor. Default output is
   `opus_48000_192` (48 kHz native). Closes the Portlight P0 generation-lane gap
   where Omni already spent via MCP but the documented builder did not exist.
+- **Fuzzing & OpenSSF governance docs** — added `fuzz/fuzz_fx_dub.py` and
+  `tests/test_fuzz_corpus.py` for parser/verifier fuzzing, plus `CONTRIBUTING.md`,
+  OpenSSF Scorecard workflow (`.github/workflows/scorecard.yml`), and OpenSSF
+  Best Practices badge.
+
+### Security
+
+- **Supply-chain pinning & lockfiles** — committed `uv.lock` for frozen Python
+  dev/build toolchains, pinned all GitHub Actions workflow dependencies to full
+  commit SHAs, added `.github/dependabot.yml`, and updated `site/package-lock.json`
+  (including Astro 7 migration and `devalue` advisory fixes).
+- **Workflow & parser hardening** — scoped workflow permissions (`permissions: {}`
+  with per-job least-privilege grants), hardened `release.yml` with draft-first
+  immutable releases, SHA256SUMS, keyless Cosign signatures, and SLSA build
+  provenance attestations, and added `pip-audit` + `npm audit` CI checks alongside
+  parser bounds hardening in `tools/`.
+
+### Fixed
+
+- **CI & release workflow fixes** — ensured `pages.yml` and `ci.yml` gates fire
+  on `site/` and `atlas/` changes, pinned `@dogfood-lab/atlas@1.28.0` in CI, and
+  enforced workflow trigger/permission contracts in `tests/test_workflows.py`.
 
 ## [1.2.0] — 2026-09-14
 
