@@ -44,8 +44,9 @@ def make_mp4(frames=161, timescale=16384, duration=164864,
         mdhd = _atom(b"mdhd", bytes([0, 0, 0, 0]) + struct.pack(">II", 0, 0)
                      + struct.pack(">II", timescale, duration))
         hdlr = _atom(b"hdlr", bytes(8) + handler + bytes(12))
-        body += _atom(b"trak", mdhd + hdlr)
-    body += _atom(b"stsz", struct.pack(">III", 0, 0, frames))
+        samples = _atom(b"stsz", struct.pack(">III", 0, 1, frames if handler == b"vide" else 99))
+        info = _atom(b"minf", _atom(b"stbl", samples))
+        body += _atom(b"trak", _atom(b"mdia", mdhd + hdlr + info))
     return _atom(b"ftyp", b"isom" + bytes(8)) + _atom(b"moov", body) + _atom(b"mdat", bytes(16))
 
 
@@ -63,7 +64,7 @@ ONE_ON_FRAME = {"cast": {
 
 def write_run(root, *, mix_rate=48000, bed_rate=48000, vo_rate=24000,
               mix_lufs=-18.1, vo_lufs=-14.0, bed_lufs=-17.2, bed_gain_db=-9.0,
-              frames=161, handlers=(b"vide", b"soun"),
+              frames=161, handlers=(b"vide", b"soun"), suffix=b"",
               track_duration=164864, caption="a man on a rain-soaked street at night", omit=()):
     """Materialise a synthetic run directory; `omit` drops deliverables by key."""
     files = {
@@ -78,7 +79,7 @@ def write_run(root, *, mix_rate=48000, bed_rate=48000, vo_rate=24000,
                      "Integrated Loudness: {0} LUFS\n".format(bed_lufs).encode()),
         "caption": ("caption_00001_.txt", caption.encode()),
         "dubbed": ("dubbed_00001_.mp4",
-                   make_mp4(frames=frames, handlers=handlers, duration=track_duration)),
+                   make_mp4(frames=frames, handlers=handlers, duration=track_duration) + suffix),
     }
     for key, (name, blob) in files.items():
         if key in omit:
@@ -102,6 +103,34 @@ class SyntheticFixtureTests(unittest.TestCase):
         self.assertEqual(info["frame_count"], 161)
         self.assertFalse(info["movie_header_valid"], "fixture models the timescale-0 file")
         self.assertAlmostEqual(max(t["duration_s"] for t in info["tracks"]), 10.062, places=2)
+
+    def test_timing_versions_and_track_association(self):
+        info = probe_mp4(make_mp4(movie_timescale=600, handlers=(b"soun", b"vide")))
+        self.assertEqual((info["movie_timescale"], info["movie_duration"]), (600, 1000))
+        self.assertEqual(info["frame_count"], 161)
+        clock = struct.pack(">IQQIQ", 1 << 24, 2, 3, 48000, 2**33)
+        media = _atom(b"mdhd", clock) + _atom(b"hdlr", bytes(8) + b"soun")
+        movie = _atom(b"mvhd", clock) + _atom(b"trak", _atom(b"mdia", media))
+        extended = struct.pack(">I4sQ", 1, b"moov", len(movie) + 16) + movie
+        raw = _atom(b"ftyp", b"isom") + extended + bytes(4) + b"mdat" + make_mp4()
+        info = probe_mp4(raw)
+        self.assertEqual(info["movie_duration"], 2**33)
+        self.assertEqual(info["tracks"][0]["duration_s"], 2**33 / 48000)
+        self.assertEqual(info["handlers"], ["soun"])
+        self.assertIsNone(info["frame_count"])
+
+    def test_incomplete_metadata_and_bad_sizes(self):
+        prefix = _atom(b"ftyp", b"isom")
+        self.assertFalse(probe_mp4(prefix + b"x")["complete"])
+        for suffix in (_atom(b"moov", b"x"), bytes([0, 0, 0, 1]) + b"moov", struct.pack(">I4s", 99, b"moov")):
+            with self.assertRaises(ValueError):
+                probe_mp4(prefix + suffix)
+        info = probe_mp4(prefix + _atom(b"moov", _atom(b"mvhd", bytes(8))))
+        self.assertFalse(info["movie_header_valid"])
+        with self.assertRaises(TypeError):
+            probe_mp4(None)
+        with self.assertRaises(ValueError):
+            probe_mp4(_atom(b"free", b""))
 
     def test_probe_rejects_non_mp4(self):
         with self.assertRaises(ValueError):
@@ -203,6 +232,16 @@ class RedGateTests(unittest.TestCase):
         v = self._run(handlers=(b"vide",))
         self.assertFalse(v["dub:has_audio"])
 
+    def test_missing_picture_measurements_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_run(tmp)
+            path = os.path.join(tmp, "dubbed_00001_.mp4")
+            with open(path, "wb") as f:
+                f.write(make_mp4().replace(b"mdhd", b"free").replace(b"stsz", b"free"))
+            checks = verdict(audition_receipt.check_run(tmp, bed_gain_db=-9.0, scene=ONE_ON_FRAME))
+            self.assertFalse(checks["dub:frames_intact"])
+            self.assertFalse(checks["dub:duration"])
+
     def test_catches_truncated_frames(self):
         v = self._run(frames=153)
         self.assertFalse(v["dub:frames_intact"])
@@ -239,6 +278,7 @@ class RedGateTests(unittest.TestCase):
             tmp.name, scene=ONE_ON_FRAME)["checks"]}
 
         broken = [
+            self._run(suffix=b"short"),
             # every rate wrong and mutually disagreeing, loudness far off target
             self._run(mix_rate=44100, bed_rate=22050, vo_rate=32000,
                       mix_lufs=-3.0, frames=1, caption=""),

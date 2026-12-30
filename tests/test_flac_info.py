@@ -1,4 +1,4 @@
-"""The receipt tool — flac_info.parse_streaminfo.
+"""The receipt tool — media_probe.parse_streaminfo.
 
 Cloud audio claims are only measurements once the returned master's header has
 been decoded locally (AGENTS.md operating rule 1: "verify, don't relay"). This
@@ -21,7 +21,9 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 import flac_info  # noqa: E402
-from flac_info import build_streaminfo, parse_streaminfo  # noqa: E402
+from flac_info import build_streaminfo  # noqa: E402
+sys.path.insert(0, os.path.join(_HERE, "..", "tools"))
+from media_probe import parse_streaminfo  # noqa: E402
 
 
 class ParseStreaminfoTests(unittest.TestCase):
@@ -72,7 +74,7 @@ class ParseStreaminfoTests(unittest.TestCase):
                              max_block_size=4608, md5=md5))
         self.assertEqual(1152, info["min_block_size"])
         self.assertEqual(4608, info["max_block_size"])
-        self.assertEqual(md5, info["md5"])
+        self.assertEqual(md5, bytes.fromhex(info["md5"]))
 
     def test_trailing_bytes_are_ignored(self):
         """A real file has frames after STREAMINFO; the decoder reads the header only."""
@@ -114,8 +116,8 @@ class ParseStreaminfoRejectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_streaminfo(build_streaminfo(0, 2, 16, 441000))
 
-    def test_non_bytes_input_raises_value_error(self):
-        with self.assertRaises(ValueError):
+    def test_non_bytes_input_raises_type_error(self):
+        with self.assertRaisesRegex(TypeError, "expects bytes"):
             parse_streaminfo("fLaC not bytes")
 
 

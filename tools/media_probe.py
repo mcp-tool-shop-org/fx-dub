@@ -52,79 +52,93 @@ def parse_streaminfo(data: bytes) -> dict:
         "bits_per_sample": bits_per_sample,
         "total_samples": total_samples,
         "duration_s": total_samples / sample_rate,
+        "min_block_size": int.from_bytes(body[:2], "big"),
+        "max_block_size": int.from_bytes(body[2:4], "big"),
+        "md5": body[18:34].hex(),
     }
 
 
-def probe_mp4(data: bytes) -> dict:
-    """Read an MP4's top-level atoms, handler list, and per-track timing.
+def _boxes(view, *, top=False):
+    """Yield a bounded payload view for each child, including extended and final boxes."""
+    pos = 0
+    while pos < len(view):
+        if len(view) - pos < 8:
+            if top:
+                return
+            raise ValueError("incomplete box header")
+        size, kind = struct.unpack_from(">I4s", view, pos)
+        header = 8
+        if size == 1:
+            if len(view) - pos < 16:
+                raise ValueError("truncated extended size")
+            size = struct.unpack_from(">Q", view, pos + 8)[0]
+            header = 16
+        elif size == 0:
+            size = len(view) - pos
+        if size < header or size > len(view) - pos:
+            raise ValueError("box exceeds its container")
+        yield kind, size, view[pos + header:pos + size]
+        pos += size
 
-    Returns ``movie_timescale`` (from ``mvhd``, which real files get wrong) and a
-    ``tracks`` list built from ``mdhd``/``hdlr``, plus convenience flags. Never
-    raises on a malformed movie header — reports it, because that IS the finding.
-    """
+
+def _timing(payload):
+    # FullBox flags, then two 32-bit (v0) or 64-bit (v1) timestamps.
+    if payload and payload[0] == 0 and len(payload) >= 20:
+        return struct.unpack_from(">II", payload, 12)
+    if payload and payload[0] == 1 and len(payload) >= 32:
+        return struct.unpack_from(">IQ", payload, 20)
+    return None, None
+
+
+def _media(payload):
+    handler = timescale = duration = count = None
+    for kind, _, box in _boxes(payload):
+        if kind == b"mdhd":
+            timescale, duration = _timing(box)
+        elif kind == b"hdlr" and len(box) >= 12:
+            handler = bytes(box[8:12]).decode("latin1")
+        elif kind == b"minf":
+            for key, _, table in _boxes(box):
+                if key == b"stbl":
+                    for tag, _, sizes in _boxes(table):
+                        if tag == b"stsz" and len(sizes) >= 12:
+                            count = struct.unpack_from(">I", sizes, 8)[0]
+    return handler, timescale, duration, count
+
+
+def probe_mp4(data: bytes) -> dict:
+    """Inspect only container metadata. A zero movie timescale is reported separately."""
     if not isinstance(data, (bytes, bytearray)):
         raise TypeError("probe_mp4 expects bytes")
-    if len(data) < 8:
-        raise ValueError("truncated file: no atom header")
-
-    atoms = []
-    offset = 0
-    while offset <= len(data) - 8:
-        size = struct.unpack(">I", data[offset:offset + 4])[0]
-        kind = data[offset + 4:offset + 8].decode("latin1", "replace")
-        atoms.append({"type": kind, "size": size})
-        if size < 8:
-            break
-        offset += size
+    atoms, tracks, handlers = [], [], []
+    movie_timescale = movie_duration = frame_count = None
+    for kind, size, payload in _boxes(memoryview(data), top=True):
+        atoms.append({"type": kind.decode("latin1"), "size": size})
+        if kind != b"moov":
+            continue
+        for tag, _, child in _boxes(payload):
+            if tag == b"mvhd":
+                movie_timescale, movie_duration = _timing(child)
+            if tag != b"trak":
+                continue
+            for key, _, media in _boxes(child):
+                if key != b"mdia":
+                    continue
+                handler, scale, duration, count = _media(media)
+                if handler:
+                    handlers.append(handler)
+                if handler == "vide" and frame_count is None:
+                    frame_count = count
+                tracks.append({
+                    "handler": handler, "timescale": scale, "duration": duration,
+                    "duration_s": duration / scale if scale and duration is not None else None,
+                })
     if not any(a["type"] == "ftyp" for a in atoms):
         raise ValueError("not an MP4/ISO-BMFF file: no 'ftyp' atom")
 
-    movie_timescale = None
-    movie_duration = None
-    index = data.find(b"mvhd")
-    if index > 0 and index + 5 <= len(data):
-        version = data[index + 4]
-        if version == 0:
-            if index + 20 <= len(data):
-                movie_timescale, movie_duration = struct.unpack(">II", data[index + 12:index + 20])
-        elif index + 32 <= len(data):
-            movie_timescale = struct.unpack(">I", data[index + 20:index + 24])[0]
-            movie_duration = struct.unpack(">Q", data[index + 24:index + 32])[0]
-
-    handlers = [
-        data[m.start() + 12:m.start() + 16].decode("latin1", "replace")
-        for m in re.finditer(b"hdlr", data)
-        if m.start() + 16 <= len(data)
-    ]
-
-    tracks = []
-    for match in re.finditer(b"mdhd", data):
-        k = match.start()
-        if k + 5 > len(data):
-            continue
-        version = data[k + 4]
-        if version == 0:
-            if k + 24 > len(data):
-                continue
-            timescale, duration = struct.unpack(">II", data[k + 16:k + 24])
-        else:
-            if k + 40 > len(data):
-                continue
-            timescale = struct.unpack(">I", data[k + 28:k + 32])[0]
-            duration = struct.unpack(">Q", data[k + 32:k + 40])[0]
-        tracks.append({
-            "timescale": timescale,
-            "duration": duration,
-            "duration_s": (duration / timescale) if timescale else None,
-        })
-
-    frame_count = None
-    m = re.search(b"stsz", data)
-    if m and m.start() + 16 <= len(data):
-        _, frame_count = struct.unpack(">II", data[m.start() + 8:m.start() + 16])
-
     return {
         "atoms": atoms,
+        "complete": sum(atom["size"] for atom in atoms) == len(data),
         "movie_timescale": movie_timescale,
         "movie_duration": movie_duration,
         "movie_header_valid": bool(movie_timescale),
