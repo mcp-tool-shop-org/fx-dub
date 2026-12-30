@@ -342,21 +342,21 @@ def check_run(run_dir: str, bed_gain_db: float = DEFAULT_BED_GAIN_DB,
                 ("movie_timescale", "movie_header_valid", "handlers",
                  "has_video_track", "has_audio_track", "frame_count")
             }
+            record("dub:complete", info["complete"], "complete top-level boxes", "container integrity")
             record("dub:has_audio", info["has_audio_track"],
                    "handlers={0}".format(info["handlers"]),
                    "the whole point of re-mux: audio muxed back onto the video")
             record("dub:has_video", info["has_video_track"],
                    "handlers={0}".format(info["handlers"]), "dispatch choice H")
-            if info["frame_count"] is not None:
-                record("dub:frames_intact", info["frame_count"] == FIXTURE_FRAMES,
-                       "{0} frames (fixture has {1})".format(info["frame_count"], FIXTURE_FRAMES),
-                       "trap: skip_first_frames on the loader silently truncates the dub")
-            track_durations = [t["duration_s"] for t in info["tracks"] if t["duration_s"]]
-            if track_durations:
-                longest = max(track_durations)
-                record("dub:duration", abs(longest - FIXTURE_DURATION_S) <= DURATION_TOLERANCE_S,
-                       "{0:.3f}s (fixture {1:.3f}s)".format(longest, FIXTURE_DURATION_S),
-                       "fixture cross-verified 2026-08-21")
+            record("dub:frames_intact", info["frame_count"] == FIXTURE_FRAMES,
+                   "{0} frames (fixture has {1})".format(info["frame_count"], FIXTURE_FRAMES),
+                   "trap: skip_first_frames on the loader silently truncates the dub")
+            durations = [t["duration_s"] for t in info["tracks"] if t["handler"] == "vide"]
+            record("dub:duration", bool(durations) and all(
+                value is not None and abs(value - FIXTURE_DURATION_S) <= DURATION_TOLERANCE_S
+                for value in durations),
+                "video durations {0} (fixture {1:.3f}s)".format(durations, FIXTURE_DURATION_S),
+                "fixture cross-verified 2026-08-21")
 
     # --- semantic trail (choice H) ----------------------------------------------------
     path = found.get("caption")

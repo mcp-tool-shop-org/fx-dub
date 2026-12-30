@@ -103,6 +103,10 @@ Rows carry `class` **A** (measured on-account: billing feed, API pulls, decoded 
 - **Tests:** **254 passing** (measured 2026-09-14), CI green. *(This line read 158 from session 4 to session 6 — it is a snapshot, so re-measure it rather than quoting it.)*
 - **Not started:** spot-effects *timeline* (placement on a bed), local-lane graphs, npm reservation, prompt-craft `domains/audio`. *(One-shot SFX generation itself is covered by `vo_graphs.elevenlabs_sfx` as of 2026-10-05.)*
 
+## Container receipt checks
+
+Keep track timing under trak/mdia and video sample counts under minf/stbl. The zero movie timescale fixture remains intentional. Exercise nonzero version 0 and version 1 clocks too. FLAC parser tests use the shipped decoder.
+
 ## The lesson session 4 paid for
 
 Two defects reached the Director, and **every metric was green for both**: 48 kHz, right duration, clean LUFS. One take carried a fourth line nobody scripted (ByteDance's `audio reference` mode reproduces the reference clip's *dialogue content*, not just its timbre); the other held a 1.880 s pause mid-line that ran into the next character's cue. Container metrics cannot see content. **`tools/dialogue_receipt.py` exists because of those two takes — run it on every VO before the Director hears anything.**
