@@ -59,7 +59,6 @@ fxdub = ["py.typed"]
 [dependency-groups]
 dev = [
     "build>=1.2",
-    "pillow>=13.0.0",
     "pip-audit>=2.10",
     "pytest>=9.0",
     "ruff>=0.16",
