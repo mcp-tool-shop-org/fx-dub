@@ -22,8 +22,7 @@ cancels something still running.
 
 **The duplicate has to be removed at the trigger.** That is what these tests
 check, and the parser below is deliberately shallow: it reads the ``on:`` block's
-indentation and nothing cleverer. PyYAML is not in the test toolchain — CI
-installs ``build`` and ``pillow`` only — so this parses by hand, the same way
+indentation and nothing cleverer. PyYAML is not in the test toolchain — so this parses by hand, the same way
 ``ZeroDependencyTests`` parses one field out of ``pyproject.toml`` rather than
 taking a dependency on ``tomllib`` above the 3.10 floor.
 """
