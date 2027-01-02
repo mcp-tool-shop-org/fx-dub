@@ -31,7 +31,7 @@ def _atom(kind: bytes, body: bytes) -> bytes:
 
 
 def make_mp4(frames=161, timescale=16384, duration=164864,
-             handlers=(b"vide", b"soun"), movie_timescale=0) -> bytes:
+             handlers=(b"vide", b"soun"), movie_timescale=0, track_timings=None) -> bytes:
     """A minimal ISO-BMFF skeleton carrying only the fields the probe reads.
 
     movie_timescale defaults to 0 on purpose: that is what the real audition
@@ -40,9 +40,9 @@ def make_mp4(frames=161, timescale=16384, duration=164864,
     mvhd = _atom(b"mvhd", bytes([0, 0, 0, 0]) + struct.pack(">II", 0, 0)
                  + struct.pack(">II", movie_timescale, 1000))
     body = mvhd
-    for handler in handlers:
-        mdhd = _atom(b"mdhd", bytes([0, 0, 0, 0]) + struct.pack(">II", 0, 0)
-                     + struct.pack(">II", timescale, duration))
+    for index, handler in enumerate(handlers):
+        timing = (timescale, duration) if track_timings is None else track_timings[index]
+        mdhd = b"" if timing is None else _atom(b"mdhd", bytes(12) + struct.pack(">II", *timing))
         hdlr = _atom(b"hdlr", bytes(8) + handler + bytes(12))
         samples = _atom(b"stsz", struct.pack(">III", 0, 1, frames if handler == b"vide" else 99))
         info = _atom(b"minf", _atom(b"stbl", samples))
@@ -258,6 +258,32 @@ class RedGateTests(unittest.TestCase):
     def test_catches_a_video_less_dub(self):
         v = self._run(handlers=(b"soun",))
         self.assertFalse(v["dub:has_video"])
+
+    def test_audio_timing_is_checked_independently_of_picture(self):
+        picture = (16384, 164864)
+        good_audio = (48000, 480000)
+        for audio in ([(48000, 0)], [(48000, 48000)], [(48000, 600000)], [(0, 480000)], [None],
+                      [good_audio, (48000, 48000)], [None, good_audio]):
+            with self.subTest(audio=audio), tempfile.TemporaryDirectory() as tmp:
+                write_run(tmp)
+                raw = make_mp4(handlers=[b"vide"] + [b"soun"] * len(audio),
+                               track_timings=[picture] + audio)
+                with open(os.path.join(tmp, "dubbed_00001_.mp4"), "wb") as fh:
+                    fh.write(raw)
+                checks = verdict(audition_receipt.check_run(tmp))
+                self.assertTrue(checks["dub:has_audio"])
+                self.assertTrue(checks["dub:frames_intact"])
+                self.assertEqual([name for name, ok in checks.items() if not ok], ["dub:duration"])
+                self.assertEqual(audition_receipt.main([tmp]), 1)
+
+    def test_independent_timescales_and_non_media_tracks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_run(tmp)
+            raw = make_mp4(handlers=(b"soun", b"text", b"vide"),
+                           track_timings=[(48000, 480000), None, (16384, 164864)])
+            with open(os.path.join(tmp, "dubbed_00001_.mp4"), "wb") as fh:
+                fh.write(raw)
+            self.assertEqual(audition_receipt.main([tmp]), 0)
 
     def test_catches_wrong_dub_duration(self):
         """A dub whose length drifted from the source is a mux defect."""

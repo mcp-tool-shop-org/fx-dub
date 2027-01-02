@@ -21,7 +21,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "3be9287962ea72673d37ae24d02d433d0dce94d97e4c078a84c59733c9bfe274",
+          "hash": "60fee72557fbc4898a9e8061a4fc8a46cb175270940ac376e935877ea06d4c43",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -366,11 +366,11 @@
           "path": ".gitignore"
         },
         {
-          "hash": "df1bec3bf46fb16eb2fda2491b6dc8a16d54c1c0ee67991c67d804e1b8a0d96b",
+          "hash": "c27fc440a86486229c68a6f6b60876f339cb681c68b0c914d51f7c913cdbd2cf",
           "path": "AGENTS.md"
         },
         {
-          "hash": "e271d2abbf6b83e75ed3a3e629417ba4cf617d58fe3f2487c1f81a2cec85057d",
+          "hash": "b5a11a2ec262441d4de255acde550991c98ddff41947a2dc231deeee85f7ab84",
           "path": "CHANGELOG.md"
         },
         {
@@ -406,7 +406,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "af2df08a3c67b44982f20876a3f4ebf0b800905cf436ca457375f720fb44ec35",
+          "hash": "c893e9dbdfcd2e81841dde33678b37c4f269bbc81521ee26db635138c7695a69",
           "path": "README.md"
         },
         {
@@ -430,11 +430,11 @@
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "b5709cfff635f2d8d97c88406692d2b086f1beb1bd47dcba5b3c0586b26f7189",
+          "hash": "d0c0392e5bca9ef46fd6e124e9c43029c91bc19057616fd24f7096a4f321acdb",
           "path": "pyproject.toml"
         },
         {
-          "hash": "427eca7854069f52eb7146669335a47ed4c5e2b5a382883954b8a7db71f5e3b6",
+          "hash": "25b27fcfba872f085f861f0135e17ed44a685a0732c98e81d6cbf8feaac1c429",
           "path": "uv.lock"
         },
         {
@@ -792,11 +792,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "2de9d46a24d0be6fe14fdaf6aa6a4e707f34d0b59b9a527605f7a8a000b6b6be",
+          "hash": "2465a618466d96e4b5a91a79753c15ab1f2ededea012b87a35b1409dfafb4c0c",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "ede5fe47605b55555e8d3ed7b2eb904e0c9b03a975348882ae0a870ef5b98bb7",
+          "hash": "1c925b6a26c2e4527a58df9a2341ef60008d4d073ee1a055787df6107a71e1b1",
           "path": "site/package.json"
         },
         {
@@ -1036,10 +1036,9 @@
         },
         {
           "exports": [
-            "build_streaminfo",
-            "parse_streaminfo"
+            "build_streaminfo"
           ],
-          "hash": "622652607e098076b487004504553c084660d204c7bb47d1ced1c4136e4de0f1",
+          "hash": "af77b624dc76d5ed22790e6eb1c117dce2a854115b91545b4bd0b8abbbfb015c",
           "path": "tests/flac_info.py"
         },
         {
@@ -1097,7 +1096,7 @@
           "testFramework": "unittest"
         },
         {
-          "hash": "806e0683f76dd1301c43f94054efd0177240a770e551e89d41eb245b2bc12a16",
+          "hash": "39dddbed31a9b43035db69e345aaa7f7ef27efae5cbc3fa66b2e5936b05b8ae3",
           "path": "tests/test_assets.py",
           "pytestStyle": true,
           "testFramework": "unittest"
@@ -1109,7 +1108,7 @@
             "verdict",
             "write_run"
           ],
-          "hash": "dd2f88f5de7a1ba514d17f028fbfb8a750bb1b838ba6b99ce160fee3fbc5affa",
+          "hash": "381dbbc6142ff81a50b9988c26bce7b1d400b5301b718505a7f6ef64208ed352",
           "importOrder": [
             "tools/audition_receipt.py",
             "tests/flac_info.py",
@@ -1130,7 +1129,7 @@
             "say",
             "words"
           ],
-          "hash": "40e5c787889e7a6446947ae60ea5f7b3fda22126d6b64d09701635dd9460262f",
+          "hash": "0e75a1158ed7a9a39710ac7ba2221119c63a1fd87457ab81eed651354cb31a01",
           "importsFiles": [
             "tools/dialogue_receipt.py"
           ],
@@ -1145,9 +1144,10 @@
           "testFramework": "unittest"
         },
         {
-          "hash": "b838f286c0118dfed0fd3df5d0c770df17db0d587875e3a5a87d6f7fb7d05266",
+          "hash": "acdc336158b9f09f681109b3d2b5ba5e23d200e0b7dff0d9960e519da7cfc0dc",
           "importsFiles": [
-            "tests/flac_info.py"
+            "tests/flac_info.py",
+            "tools/media_probe.py"
           ],
           "path": "tests/test_flac_info.py",
           "pytestStyle": true,
@@ -1205,7 +1205,7 @@
             "verdicts",
             "words"
           ],
-          "hash": "c03fdcd7f1847955f535bb95e37b08fa9bed1a0ead283e12c96d0ccc9df3f4ca",
+          "hash": "936736acd77a3391529a7f0933efbb5d13c9575810dd7009f80e87f47e2e88eb",
           "importsFiles": [
             "tools/dialogue_receipt.py",
             "tools/verify.py"
@@ -1235,7 +1235,7 @@
             "double_fire_problems",
             "parse_triggers"
           ],
-          "hash": "fb4cf1423b0679ce4f2e9fa7532897b451845be96a6b9ccf43f2c3124d33dd37",
+          "hash": "8496967e304724bd70686ccb71c648eea2db52198bf36ac465b635176c9680d4",
           "path": "tests/test_workflows.py",
           "pytestStyle": true,
           "testFramework": "unittest"
@@ -1285,7 +1285,7 @@
       "files": [
         {
           "constantOnly": true,
-          "hash": "ac52d215db8634e911eba590bf92d930ac014c530327ea148082bea1e46e4bf0",
+          "hash": "fa8810b40512665e047dec10556450e2ba8866aefab3b9a5a4461d739afb37ec",
           "path": "tools/__init__.py"
         },
         {
@@ -1322,34 +1322,34 @@
             {
               "in": "main",
               "kind": "raise",
-              "line": 438
+              "line": 440
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 439
-            },
-            {
-              "in": "main",
-              "kind": "raise",
               "line": 441
             },
             {
               "in": "main",
+              "kind": "raise",
+              "line": 443
+            },
+            {
+              "in": "main",
               "kind": "except",
-              "line": 456
+              "line": 458
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 458
+              "line": 460
             },
             {
               "kind": "raise",
-              "line": 469
+              "line": 471
             }
           ],
-          "hash": "83dde2360c1ad15a692ddf501b4a51aab32e4503811d30ba2727daeaa4585bca",
+          "hash": "f7f875e99e36a2996f8ca70613fbd10c3e637b136f838d45ad6e9c54bb9b19e3",
           "importsFiles": [
             "tools/media_probe.py"
           ],
@@ -1629,37 +1629,47 @@
               "line": 48
             },
             {
-              "in": "probe_mp4",
-              "kind": "raise",
-              "line": 66
-            },
-            {
-              "in": "probe_mp4",
+              "in": "_boxes",
               "kind": "raise",
               "line": 68
             },
             {
+              "in": "_boxes",
+              "kind": "raise",
+              "line": 73
+            },
+            {
+              "in": "_boxes",
+              "kind": "raise",
+              "line": 79
+            },
+            {
               "in": "probe_mp4",
               "kind": "raise",
-              "line": 80
+              "line": 112
+            },
+            {
+              "in": "probe_mp4",
+              "kind": "raise",
+              "line": 137
             },
             {
               "in": "parse_lufs",
               "kind": "raise",
-              "line": 145
+              "line": 159
             },
             {
               "in": "parse_lufs",
               "kind": "raise",
-              "line": 148
+              "line": 162
             },
             {
               "in": "parse_lufs",
               "kind": "raise",
-              "line": 151
+              "line": 165
             }
           ],
-          "hash": "a0fe6cf4aaf546fcbb21b0acc688f2e9a261afe238460d03770da8a7cfa6466f",
+          "hash": "989e431399e4ff58e748838ba5128f2850b185edd8cae4ee204bc9a4b255fcd5",
           "path": "tools/media_probe.py"
         },
         {
@@ -1688,7 +1698,7 @@
               "line": 292
             }
           ],
-          "hash": "d12c40c162d6bffba4805e182cd158ce9d5454136b8a063eba4fd44daf73db05",
+          "hash": "dbffd8ded82863e016a51864a6dd343ade0b9f063ff4fa8854201ca9f6c2b7c1",
           "path": "tools/verify.py"
         },
         {
@@ -1788,7 +1798,7 @@
         "pytest",
         "unittest"
       ],
-      "testedBy": 5,
+      "testedBy": 6,
       "unresolvedNamed": [
         {
           "path": "tools/dialogue_receipt.py",
@@ -2807,7 +2817,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "80db4bd5e907053b2125d229e76170a351889495",
+    "commit": "b290ca0e52efd4fb99209290d91f32234bbe50d4",
     "tracked": 184
   },
   "landings": [

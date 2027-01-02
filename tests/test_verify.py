@@ -161,6 +161,14 @@ class AlignLinesTests(unittest.TestCase):
             words(("one two", "s0"), ("three", "s1")))
         self.assertEqual(result.matched[0]["diarized_speaker"], "s0")
 
+    def test_ties_follow_first_occurrence_among_the_leading_ids(self):
+        for first, second in (("z", "a"), ("a", "z")):
+            with self.subTest(first=first):
+                result = verify.align_lines(
+                    [{"speaker": "A", "text": "one two three four five"}],
+                    words(("one", "other"), ("two", first), ("three four", second), ("five", first)))
+                self.assertEqual(result.matched[0]["diarized_speaker"], first)
+
     def test_an_undiarized_transcript_yields_no_speaker(self):
         result = verify.align_lines([{"speaker": "A", "text": "one"}],
                                     [{"text": "one", "start": 0.0, "end": 0.3}])

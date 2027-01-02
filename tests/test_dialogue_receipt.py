@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -242,6 +243,30 @@ class CliContractTests(unittest.TestCase):
             json.dump(SCENE, fh)
         with open(self.words, "w", encoding="utf-8") as fh:
             json.dump(clean_transcript(), fh)
+
+    def test_tied_speaker_receipt_is_stable_across_hash_seeds(self):
+        transcript = clean_transcript()
+        # The first VOICE line splits 2:2. Picking speaker_1 would split the
+        # character across two voices and change the exit status.
+        for token in transcript[2:4]:
+            token["speaker_id"] = "speaker_1"
+        with open(self.words, "w", encoding="utf-8") as fh:
+            json.dump(transcript, fh)
+        receipt = os.path.join(self.tmp.name, "receipt.json")
+        baseline = None
+        for seed in ("1", "2", "3", "7", "23"):
+            with self.subTest(seed=seed):
+                proc = subprocess.run(
+                    [sys.executable, dialogue_receipt.__file__, self.scene, self.words, "--json", receipt],
+                    env=dict(os.environ, PYTHONHASHSEED=seed, PYTHONUTF8="1"),
+                    stdin=subprocess.DEVNULL, capture_output=True, timeout=10)
+                self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
+                with open(receipt, encoding="utf-8") as fh:
+                    result = json.load(fh)
+                self.assertEqual(result["measured"]["casting"], {"VOICE": ["speaker_0"], "MAC": ["speaker_1"]})
+                if baseline is None:
+                    baseline = result
+                self.assertEqual(result, baseline)
 
     def test_clean_take_exits_zero(self):
         code, _, _ = self._run([self.scene, self.words])
