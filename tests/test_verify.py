@@ -69,6 +69,13 @@ class NormalizeTextTests(unittest.TestCase):
         self.assertIn("can't", verify.normalize_text("Can't"))
         self.assertNotIn("cant", verify.normalize_text("Can't"))
 
+    def test_normalizes_curly_apostrophes_and_preserves_unicode_letters(self):
+        self.assertEqual(verify.normalize_text("Not bad. Can’t complain!"),
+                         ["not", "bad", "can't", "complain"])
+        self.assertEqual(verify.normalize_text("‘Café’ naïve über résumé"),
+                         ["café", "naïve", "über", "résumé"])
+        self.assertEqual(verify.normalize_text("東京駅 123"), ["東京駅", "123"])
+
     def test_empty_and_none_yield_no_tokens(self):
         self.assertEqual(verify.normalize_text(""), [])
         self.assertEqual(verify.normalize_text(None), [])
@@ -89,22 +96,46 @@ class NormalizeWordsTests(unittest.TestCase):
         self.assertEqual(verify.normalize_words(once), once)
 
     def test_prefers_speaker_id_and_falls_back_to_speaker(self):
-        both = verify.normalize_words([{"text": "a", "speaker_id": "x", "speaker": "y"}])
-        only = verify.normalize_words([{"text": "a", "speaker": "y"}])
+        both = verify.normalize_words([{"text": "a", "start": 0.0, "end": 0.2, "speaker_id": "x", "speaker": "y"}])
+        only = verify.normalize_words([{"text": "a", "start": 0.0, "end": 0.2, "speaker": "y"}])
         self.assertEqual(both[0]["speaker"], "x")
         self.assertEqual(only[0]["speaker"], "y")
 
-    def test_drops_non_word_entries(self):
-        raw = self.RAW + [{"text": " ", "start": 0.4, "end": 0.5, "type": "spacing"},
-                          {"text": "(laughs)", "start": 0.5, "end": 0.9, "type": "audio_event"}]
-        self.assertEqual([w["text"] for w in verify.normalize_words(raw)], ["hello"])
+    def test_drops_spacing_and_preserves_audio_events_and_logprob(self):
+        raw = [
+            {"text": "Hello,", "start": 0.0, "end": 0.4, "speaker_id": "s0", "type": "word", "logprob": -0.05},
+            {"text": " ", "start": 0.4, "end": 0.5, "type": "spacing"},
+            {"text": "(laughs)", "start": 0.5, "end": 0.9, "speaker_id": "s0", "type": "audio_event", "logprob": -0.2},
+        ]
+        normalized = verify.normalize_words(raw)
+        self.assertEqual([w["text"] for w in normalized], ["hello", "(laughs)"])
+        self.assertEqual(normalized[0]["logprob"], -0.05)
+        self.assertEqual(normalized[1]["type"], "audio_event")
+        self.assertEqual(normalized[1]["logprob"], -0.2)
+        # Idempotent with preserved ASR signals
+        self.assertEqual(verify.normalize_words(normalized), normalized)
 
-    def test_drops_non_dict_entries_and_empty_text(self):
+    def test_records_non_dict_entries_and_drops_empty_punctuation(self):
         raw = self.RAW + ["junk", None, {"text": "!!!", "start": 1.0, "end": 1.1}]
-        self.assertEqual([w["text"] for w in verify.normalize_words(raw)], ["hello"])
+        normalized = verify.normalize_words(raw)
+        self.assertEqual([w["text"] for w in normalized], ["hello"])
+        self.assertEqual(len(normalized.malformed_entries), 2)
 
-    def test_missing_times_default_to_zero(self):
-        self.assertEqual(verify.normalize_words([{"text": "a"}])[0]["start"], 0.0)
+    def test_missing_or_invalid_times_are_flagged_not_coerced_to_zero(self):
+        raw = [
+            {"text": "untimed"},
+            {"text": "null_time", "start": None, "end": None},
+            {"text": "inverted", "start": 1.5, "end": 0.5},
+            {"text": "negative", "start": -0.1, "end": 0.5},
+        ]
+        normalized = verify.normalize_words(raw)
+        self.assertEqual(normalized, [])
+        reasons = [m["reason"] for m in normalized.malformed_entries]
+        self.assertEqual(reasons, ["missing_timestamp", "missing_timestamp", "invalid_span", "invalid_timestamp"])
+
+        result = verify.align_lines([{"speaker": "A", "text": "untimed"}], raw)
+        self.assertEqual(len(result.missing), 1)
+        self.assertEqual(len(result.malformed_entries), 4)
 
     def test_a_fused_entry_keeps_every_token(self):
         fused = verify.normalize_words([{"text": "New York", "start": 0.0, "end": 1.0}])
@@ -347,13 +378,27 @@ class RedGateTests(unittest.TestCase):
         self.assertFalse(check.ok)
         self.assertIn("one voice", check.detail)
 
-    def test_one_voice_per_line_makes_no_claim_without_speaker_ids(self):
-        """Silence is not a pass. It must say so, so nobody reads it as one."""
+    def test_one_voice_per_line_fails_unverified_without_speaker_ids(self):
+        """Missing diarization evidence must not pass as a clean casting check."""
         result = verify.align_lines([{"speaker": "A", "text": "one"}],
                                     [{"text": "one", "start": 0.0, "end": 0.3}])
         check = verify.check_one_voice_per_line(result)
-        self.assertTrue(check.ok)
-        self.assertIn("not evidenced", check.detail)
+        self.assertFalse(check.ok)
+        self.assertIn("unverified", check.detail)
+
+    def test_align_lines_preserves_audio_events_and_line_logprobs(self):
+        raw = [
+            {"text": "Can’t", "start": 0.0, "end": 0.3, "speaker_id": "s0", "logprob": -0.1},
+            {"text": "(sighs)", "start": 0.3, "end": 0.6, "speaker_id": "s0", "type": "audio_event"},
+            {"text": "café", "start": 0.6, "end": 1.0, "speaker_id": "s0", "logprob": -0.3},
+        ]
+        result = verify.align_lines([{"speaker": "A", "text": "Can't café"}], raw)
+        self.assertEqual(result.missing, [])
+        self.assertEqual(result.unconsumed, [])
+        self.assertEqual(len(result.audio_events), 1)
+        self.assertEqual(result.audio_events[0]["text"], "(sighs)")
+        self.assertEqual(result.matched[0]["min_logprob"], -0.3)
+        self.assertEqual(result.matched[0]["mean_logprob"], -0.2)
 
 
 # ---------------------------------------------------------------------------

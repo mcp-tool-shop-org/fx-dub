@@ -148,6 +148,29 @@ def check_dialogue(scene: dict, words: list[dict], only_speaker: str | None = No
     matched, unconsumed = result.matched, result.unconsumed
     measured["lines"] = matched
     measured["unconsumed_words"] = [w["text"] for w in unconsumed]
+    measured["audio_events"] = result.audio_events
+    measured["malformed_entries"] = result.malformed_entries
+
+    # --- transcript evidence integrity (timestamps and entry shape) ----------
+    malformed = result.malformed_entries
+    if malformed:
+        reasons = ", ".join(
+            "{0}@{1}".format(item.get("reason", "malformed"), item.get("index", "?"))
+            for item in malformed[:6]
+        )
+        record(
+            "transcript_evidence",
+            False,
+            "{0} malformed/untimed transcript entry(s): {1}".format(len(malformed), reasons),
+            "missing timestamps or malformed tokens must never pass as verified timing evidence",
+        )
+    else:
+        record(
+            "transcript_evidence",
+            True,
+            "clean",
+            "missing timestamps or malformed tokens must never pass as verified timing evidence",
+        )
 
     # --- every scripted line is present, in order ----------------------------
     #: The public API answers this as one aggregate verdict
@@ -228,21 +251,37 @@ def check_dialogue(scene: dict, words: list[dict], only_speaker: str | None = No
     #: node.
     cast = verify.casting_map(result)
     measured["casting"] = cast
-    split = [k for k, v in cast.items() if len(v) > 1]
-    record(
-        "one_voice_per_character",
-        not split,
-        "clean" if not split else "{0} rendered by more than one voice".format(", ".join(split)),
-        "trap: a character re-cast between renders is not a character",
-    )
+    found_speakers = {str(m["speaker"]) for m in found if m.get("speaker") is not None}
+    undiarized = sorted(spk for spk in found_speakers if spk not in cast)
+    if found_speakers and undiarized:
+        record(
+            "one_voice_per_character",
+            False,
+            "unverified: no speaker ids for {0}".format(", ".join(undiarized)),
+            "trap: a character re-cast between renders is not a character",
+        )
+        record(
+            "characters_are_distinct",
+            False,
+            "unverified: no speaker ids for {0}".format(", ".join(undiarized)),
+            "trap: pitch_rate is node-global, so one node cannot voice two characters",
+        )
+    else:
+        split = [k for k, v in cast.items() if len(v) > 1]
+        record(
+            "one_voice_per_character",
+            not split,
+            "clean" if not split else "{0} rendered by more than one voice".format(", ".join(split)),
+            "trap: a character re-cast between renders is not a character",
+        )
 
-    all_ids = [v[0] for v in cast.values() if len(v) == 1]
-    record(
-        "characters_are_distinct",
-        len(set(all_ids)) == len(all_ids),
-        "{0} character(s) -> {1} distinct voice(s)".format(len(all_ids), len(set(all_ids))),
-        "trap: pitch_rate is node-global, so one node cannot voice two characters",
-    )
+        all_ids = [v[0] for v in cast.values() if len(v) == 1]
+        record(
+            "characters_are_distinct",
+            len(set(all_ids)) == len(all_ids),
+            "{0} character(s) -> {1} distinct voice(s)".format(len(all_ids), len(set(all_ids))),
+            "trap: pitch_rate is node-global, so one node cannot voice two characters",
+        )
 
     # --- the whole exchange fits the clip ------------------------------------
     last = max((m["end"] for m in found), default=0.0)

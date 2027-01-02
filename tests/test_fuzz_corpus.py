@@ -103,21 +103,25 @@ class ParserFuzzRegressionTests(unittest.TestCase):
     def test_verify_handles_non_string_and_non_finite_word_entries(self):
         words = verify.normalize_words([
             {"text": 123, "start": 0.0, "end": 0.1},
-            {"text": "ok", "start": None, "end": None, "speaker": 7},
+            {"text": "untimed", "start": None, "end": None, "speaker": 7},
+            {"text": "ok", "start": 0.0, "end": 0.3, "speaker": 7},
             {"text": "bad_nan", "start": float("nan"), "end": 1.0},
             {"text": "bad_str", "start": "nope", "end": 1.0},
             {"text": "bool_start", "start": True, "end": 1.0},
+            {"text": "inverted", "start": 1.0, "end": 0.5},
         ])
         self.assertEqual(len(words), 1)
         self.assertEqual(words[0]["text"], "ok")
         self.assertEqual(words[0]["speaker"], "7")
+        self.assertEqual(len(words.malformed_entries), 6)
 
         result = verify.align_lines(
             [{"text": "ok"}, {"speaker": "A", "text": "ok"}],
             words,
         )
+        self.assertEqual(len(result.malformed_entries), 6)
         check = verify.check_one_voice_per_line(result)
-        self.assertTrue(check.ok)
+        self.assertFalse(check.ok)
 
     def test_receipts_survive_malformed_scenes_and_glob_chars_in_path(self):
         self.assertIsNone(audition_receipt.caption_person_count(123))  # type: ignore[arg-type]
