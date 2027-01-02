@@ -15,8 +15,11 @@ from __future__ import annotations
 import math
 import re
 import struct
+from dataclasses import dataclass
+from typing import BinaryIO, Callable
 
 FLAC_MAGIC = b"fLaC"
+STREAMINFO_BYTES = 4 + 4 + 34
 
 
 def parse_streaminfo(data: bytes) -> dict:
@@ -25,7 +28,7 @@ def parse_streaminfo(data: bytes) -> dict:
         raise TypeError("parse_streaminfo expects bytes")
     if data[:4] != FLAC_MAGIC:
         raise ValueError("not a FLAC stream: missing 'fLaC' magic")
-    if len(data) < 4 + 4 + 34:
+    if len(data) < STREAMINFO_BYTES:
         raise ValueError("truncated FLAC: no room for a STREAMINFO block")
 
     block_type = data[4] & 0x7F
@@ -58,31 +61,50 @@ def parse_streaminfo(data: bytes) -> dict:
     }
 
 
-def _boxes(view, *, top=False):
-    """Yield a bounded payload view for each child, including extended and final boxes."""
+@dataclass(frozen=True)
+class _Span:
+    """A range in the original source. Only leaf fields and headers are read."""
+
+    read_at: Callable[[int, int], bytes]
+    start: int
+    size: int
+
+    def read(self, offset: int, length: int) -> bytes:
+        if offset < 0 or offset + length > self.size:
+            raise ValueError("field exceeds its container")
+        data = self.read_at(self.start + offset, length)
+        if len(data) != length:
+            raise ValueError("truncated MP4 metadata")
+        return data
+
+
+def _boxes(view: _Span, *, top=False):
+    """Yield child ranges, including extended and final boxes."""
     pos = 0
-    while pos < len(view):
-        if len(view) - pos < 8:
+    while pos < view.size:
+        remaining = view.size - pos
+        if remaining < 8:
             if top:
                 return
             raise ValueError("incomplete box header")
-        size, kind = struct.unpack_from(">I4s", view, pos)
+        size, kind = struct.unpack(">I4s", view.read(pos, 8))
         header = 8
         if size == 1:
-            if len(view) - pos < 16:
+            if remaining < 16:
                 raise ValueError("truncated extended size")
-            size = struct.unpack_from(">Q", view, pos + 8)[0]
+            size = struct.unpack(">Q", view.read(pos + 8, 8))[0]
             header = 16
         elif size == 0:
-            size = len(view) - pos
-        if size < header or size > len(view) - pos:
+            size = remaining
+        if size < header or size > remaining:
             raise ValueError("box exceeds its container")
-        yield kind, size, view[pos + header:pos + size]
+        yield kind, size, _Span(view.read_at, view.start + pos + header, size - header)
         pos += size
 
 
-def _timing(payload):
+def _timing(box: _Span):
     # FullBox flags, then two 32-bit (v0) or 64-bit (v1) timestamps.
+    payload = box.read(0, min(box.size, 32))
     if payload and payload[0] == 0 and len(payload) >= 20:
         return struct.unpack_from(">II", payload, 12)
     if payload and payload[0] == 1 and len(payload) >= 32:
@@ -95,14 +117,14 @@ def _media(payload):
     for kind, _, box in _boxes(payload):
         if kind == b"mdhd":
             timescale, duration = _timing(box)
-        elif kind == b"hdlr" and len(box) >= 12:
-            handler = bytes(box[8:12]).decode("latin1")
+        elif kind == b"hdlr" and box.size >= 12:
+            handler = box.read(8, 4).decode("latin1")
         elif kind == b"minf":
             for key, _, table in _boxes(box):
                 if key == b"stbl":
                     for tag, _, sizes in _boxes(table):
-                        if tag == b"stsz" and len(sizes) >= 12:
-                            count = struct.unpack_from(">I", sizes, 8)[0]
+                        if tag == b"stsz" and sizes.size >= 12:
+                            count = struct.unpack(">I", sizes.read(8, 4))[0]
     return handler, timescale, duration, count
 
 
@@ -110,9 +132,22 @@ def probe_mp4(data: bytes) -> dict:
     """Inspect only container metadata. A zero movie timescale is reported separately."""
     if not isinstance(data, (bytes, bytearray)):
         raise TypeError("probe_mp4 expects bytes")
+    return _probe_mp4(_Span(lambda pos, n: data[pos:pos + n], 0, len(data)))
+
+
+def probe_mp4_stream(stream: BinaryIO) -> dict:
+    """Probe a seekable binary file, skipping media and unused metadata."""
+    def read_at(pos, length):
+        stream.seek(pos)
+        return stream.read(length)
+
+    return _probe_mp4(_Span(read_at, 0, stream.seek(0, 2)))
+
+
+def _probe_mp4(source: _Span) -> dict:
     atoms, tracks, handlers = [], [], []
     movie_timescale = movie_duration = frame_count = None
-    for kind, size, payload in _boxes(memoryview(data), top=True):
+    for kind, size, payload in _boxes(source, top=True):
         atoms.append({"type": kind.decode("latin1"), "size": size})
         if kind != b"moov":
             continue
@@ -138,7 +173,7 @@ def probe_mp4(data: bytes) -> dict:
 
     return {
         "atoms": atoms,
-        "complete": sum(atom["size"] for atom in atoms) == len(data),
+        "complete": sum(atom["size"] for atom in atoms) == source.size,
         "movie_timescale": movie_timescale,
         "movie_duration": movie_duration,
         "movie_header_valid": bool(movie_timescale),

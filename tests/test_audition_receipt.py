@@ -9,6 +9,7 @@ broken runs.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
@@ -23,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import audition_receipt  # noqa: E402
 from flac_info import build_streaminfo  # noqa: E402
-from media_probe import parse_lufs, probe_mp4  # noqa: E402
+from media_probe import parse_lufs, probe_mp4, probe_mp4_stream  # noqa: E402
 
 
 def _atom(kind: bytes, body: bytes) -> bytes:
@@ -114,6 +116,7 @@ class SyntheticFixtureTests(unittest.TestCase):
         extended = struct.pack(">I4sQ", 1, b"moov", len(movie) + 16) + movie
         raw = _atom(b"ftyp", b"isom") + extended + bytes(4) + b"mdat" + make_mp4()
         info = probe_mp4(raw)
+        self.assertEqual(probe_mp4_stream(io.BytesIO(raw)), info)
         self.assertEqual(info["movie_duration"], 2**33)
         self.assertEqual(info["tracks"][0]["duration_s"], 2**33 / 48000)
         self.assertEqual(info["handlers"], ["soun"])
@@ -122,9 +125,12 @@ class SyntheticFixtureTests(unittest.TestCase):
     def test_incomplete_metadata_and_bad_sizes(self):
         prefix = _atom(b"ftyp", b"isom")
         self.assertFalse(probe_mp4(prefix + b"x")["complete"])
+        self.assertFalse(probe_mp4_stream(io.BytesIO(prefix + b"x"))["complete"])
         for suffix in (_atom(b"moov", b"x"), bytes([0, 0, 0, 1]) + b"moov", struct.pack(">I4s", 99, b"moov")):
             with self.assertRaises(ValueError):
                 probe_mp4(prefix + suffix)
+            with self.assertRaises(ValueError):
+                probe_mp4_stream(io.BytesIO(prefix + suffix))
         info = probe_mp4(prefix + _atom(b"moov", _atom(b"mvhd", bytes(8))))
         self.assertFalse(info["movie_header_valid"])
         with self.assertRaises(TypeError):
@@ -136,10 +142,42 @@ class SyntheticFixtureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             probe_mp4(b"this is not a container at all")
 
+    def test_short_metadata_read_is_not_a_valid_box(self):
+        class ShortRead(io.BytesIO):
+            def read(self, size=-1):
+                return super().read(size - 1)
+
+        with self.assertRaisesRegex(ValueError, "truncated MP4 metadata"):
+            probe_mp4_stream(ShortRead(make_mp4()))
+
     def test_lufs_parser(self):
         self.assertEqual(parse_lufs("Integrated Loudness: -12.32 LUFS"), -12.32)
         with self.assertRaises(ValueError):
             parse_lufs("loudness is fine, trust me")
+
+
+class HeaderOnlyFile(io.BytesIO):
+    """Store the headers on either side of a virtual, unreadable media gap."""
+
+    def __init__(self, head, gap, tail=b""):
+        super().__init__(head + tail)
+        self.boundary = len(head)
+        self.gap = gap
+        self.read_sizes = []
+
+    def seek(self, offset, whence=0):
+        if whence == 2 and offset == 0:
+            return super().seek(0, 2) + self.gap
+        if whence != 0 or self.boundary <= offset < self.boundary + self.gap:
+            raise AssertionError("unexpected seek into media")
+        super().seek(offset if offset < self.boundary else offset - self.gap)
+        return offset
+
+    def read(self, size=-1):
+        if size < 0 or self.tell() < self.boundary < self.tell() + size:
+            raise AssertionError("unbounded read or media access")
+        self.read_sizes.append(size)
+        return super().read(size)
 
 
 class GoodRunTests(unittest.TestCase):
@@ -152,6 +190,39 @@ class GoodRunTests(unittest.TestCase):
     def test_a_conforming_run_passes_every_check(self):
         failed = [c for c in self.result["checks"] if not c["ok"]]
         self.assertEqual([], failed, "conforming run should be all-green")
+
+    def test_receipt_skips_media_even_with_movie_at_end(self):
+        mib = 1024 * 1024
+        # Replace the trailing mdat with an extended-size one before moov.
+        raw = make_mp4()
+        movie_start = int.from_bytes(raw[:4], "big")
+        movie = raw[movie_start:-len(_atom(b"mdat", bytes(16)))]
+        for gap in (100 * mib, 2**33):
+            with self.subTest(gap=gap):
+                head = raw[:movie_start] + struct.pack(">I4sQ", 1, b"mdat", gap + 16)
+                video = HeaderOnlyFile(head, gap, movie)
+                stems = []
+
+                def open_fixture(path, mode, **kwargs):
+                    if mode != "rb":
+                        return open(path, mode, **kwargs)
+                    self.assertEqual(kwargs.get("buffering"), 0)
+                    if path.endswith(".mp4"):
+                        return video
+                    with open(path, mode) as fixture:
+                        stem = HeaderOnlyFile(fixture.read(42), 25 * mib)
+                    stems.append(stem)
+                    return stem
+
+                with patch.object(audition_receipt, "open", open_fixture, create=True):
+                    result = audition_receipt.check_run(self.tmp.name)
+                self.assertEqual(result, self.result)
+                self.assertEqual([s.read_sizes for s in stems], [[42], [42], [42]])
+                self.assertLessEqual(max(video.read_sizes), 32)
+                # 18 box headers, one extended size, three clocks and
+                # four handler/sample fields, independent of media size.
+                self.assertEqual((len(video.read_sizes), sum(video.read_sizes)), (26, 228))
+                self.assertTrue(all(s.closed for s in [*stems, video]))
 
     def test_receipt_renders_with_traceability(self):
         text = audition_receipt.render(self.result)

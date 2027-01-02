@@ -35,7 +35,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from media_probe import parse_lufs, parse_streaminfo, probe_mp4  # noqa: E402
+from media_probe import STREAMINFO_BYTES, parse_lufs, parse_streaminfo, probe_mp4_stream  # noqa: E402
 
 #: Choice F — the mix contract. Tolerances are the standards' own, not invented:
 #: EBU R128 states +/-0.5 LU for a compliant target, and the dialogue-to-bed
@@ -123,11 +123,6 @@ def _is_inside_tree(rel: str) -> bool:
 def _find(run_dir: str, pattern: str) -> str | None:
     hits = sorted(glob.glob(os.path.join(glob.escape(run_dir), pattern)))
     return hits[0] if hits else None
-
-
-def _read_bytes(path: str) -> bytes:
-    with open(path, "rb") as handle:
-        return handle.read()
 
 
 def _read_text(path: str) -> str:
@@ -243,7 +238,8 @@ def check_run(run_dir: str, bed_gain_db: float = DEFAULT_BED_GAIN_DB,
         if not path:
             continue
         try:
-            info = parse_streaminfo(_read_bytes(path))
+            with open(path, "rb", buffering=0) as handle:
+                info = parse_streaminfo(handle.read(STREAMINFO_BYTES))
         except Exception as exc:  # a corrupt master is a finding, not a crash
             record("audio:" + key, False, "unreadable FLAC: {0}".format(exc), "trap: masters are FLAC")
             continue
@@ -333,7 +329,8 @@ def check_run(run_dir: str, bed_gain_db: float = DEFAULT_BED_GAIN_DB,
     path = found.get("dubbed")
     if path:
         try:
-            info = probe_mp4(_read_bytes(path))
+            with open(path, "rb", buffering=0) as handle:
+                info = probe_mp4_stream(handle)
         except Exception as exc:
             record("dub:readable", False, "unreadable MP4: {0}".format(exc), "dispatch choice H")
         else:

@@ -1,14 +1,14 @@
 # fx-dub: how it works
 
-Mapped at 2027-01-02 from commit b290ca0 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit a543bf9 by Atlas 1.28.0.
 
 ## What this is
 
 10 parts, mostly Python (24 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 6 doors; ci and release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run fxdub-dialogue and fxdub-receipt.
 
-## What changed since 2026-12-08 (80db4bd)
+## What changed since 2027-01-02 (b290ca0)
 
-Nothing structural changed since 2026-12-08; 19 files changed content.
+Nothing structural changed since 2027-01-02; 3 files changed content.
 
 ## What comes in
 
@@ -53,7 +53,7 @@ No two source files, other than a file and its own test, changed together often 
 
 1 file changed together with its own test, as expected.
 
-Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -82,8 +82,8 @@ Start at tools/dialogue_receipt.py to follow one run of fxdub-dialogue end to en
 ## What this map cannot see
 
 - 8 imports could not be resolved: `tests/test_fuzz_corpus.py` imports `audition_receipt`, which is no module on its import path and no declared dependency; `tests/test_fuzz_corpus.py` imports `dialogue_receipt`, which is no module on its import path and no declared dependency; `tests/test_fuzz_corpus.py` imports `flac_info`, which is no module on its import path and no declared dependency; and 5 more.
-- 1 write and 1 read use paths built at run time and are not named here.
-- 2 writes and 5 reads go to a path their caller passes, not to this repository.
+- 1 write and 3 reads use paths built at run time and are not named here.
+- 2 writes and 4 reads go to a path their caller passes, not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
