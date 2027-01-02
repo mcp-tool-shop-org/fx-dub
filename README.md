@@ -204,8 +204,8 @@ check, not a crash. Full policy in [SECURITY.md](SECURITY.md).
 | `2` | the tool could not run — bad path, malformed JSON, unknown speaker |
 
 `1` and `2` stay distinct on purpose: in CI the first wants its receipt read, the
-second means the invocation is wrong. Errors print `{code, message, hint}` on
-stderr; `--debug` re-raises instead.
+second means the invocation is wrong. Errors print
+`{"error": {"code", "message", "hint"}}` on stderr; `--debug` re-raises instead.
 
 ## The pipeline these receipts verify
 
@@ -277,8 +277,8 @@ dialogue by 7 dB while every other check stayed green.
 
 ## Status
 
-**v1.2.0 — the pipeline is delivered, both receipts are green, the picture is
-lip-synced, and the alignment core is now a declared public API.** A two-character
+**v1.2.1 — the pipeline is delivered, both receipts are green, the picture is
+lip-synced, and the alignment core is a declared public API.** A two-character
 night-street scene scores **19/19** on the container
 contract (48 kHz, −18.09 LUFS, dialogue +11.17 LU over the bed, 161 frames intact,
 10.069 s) and **11/11** on the content contract. The lip-synced variant holds the
@@ -287,7 +287,7 @@ and closed while the off-frame character speaks.
 
 It scores **19/20** once you pass `--scene`, and the failure is real: the delivered
 run's caption claims two men over a one-man shot. That check caught a defect that had
-been shipping green. **284 tests**, CI green. Full history in the
+been shipping green. CI is green on Python 3.10 and 3.12. Full history in the
 [CHANGELOG](CHANGELOG.md).
 
 This release adds [`fxdub.verify`](#the-public-api--fxdubverify) — the declared,
@@ -301,7 +301,7 @@ have detectors, each proven red against the real pre-fix bytes.
 | [Handbook](https://mcp-tool-shop-org.github.io/fx-dub/handbook/) — install, usage, scene scripts, graph builders, verification | ✅ |
 | [Design rationale](docs/design/2026-08-21-fxdub-v1.dispatch.md) — 45 sourced findings behind every default | ✅ citations externally verified ([record](docs/design/2026-08-21-fxdub-v1.dispatch.verify.md), Ed25519 receipt in-repo) |
 | [Knowledge Base](docs/knowledge-base.md) — every option, honest licences, measured costs | ✅ |
-| [Agent onboarding](AGENTS.md) + project database ([kb/fxdub.db](kb/README.md)) — nodes, models, runs, **86 measured traps**, decisions | ✅ live; rebuilt each session |
+| [Agent onboarding](AGENTS.md) + project database ([kb/fxdub.db](kb/README.md)) — nodes, models, runs, **96 measured traps**, decisions | ✅ live; rebuilt each session |
 | Spot-effects event timeline · local-GPU lane | ⏳ roadmap |
 
 ## For agents and LLMs

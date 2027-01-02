@@ -495,6 +495,37 @@ class SceneFlagContractTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn("caption:person_count_matches_cast", out)
 
+    def test_non_object_scene_exits_two_without_traceback(self):
+        code, _, err = self._run([self.tmp.name, "--scene", self._scene("[]")])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(err)["error"]["code"], "scene_unreadable")
+
+    def test_unreadable_run_dir_exits_two_without_traceback(self):
+        with patch.object(audition_receipt.os, "listdir", side_effect=PermissionError("denied")):
+            code, _, err = self._run([self.tmp.name])
+            self.assertEqual(code, 2)
+            self.assertEqual(json.loads(err)["error"]["code"], "run_dir_unreadable")
+            self.assertNotIn("Traceback", err)
+            with self.assertRaises(PermissionError):
+                self._run([self.tmp.name, "--debug"])
+
+    def test_unwritable_json_output_exits_two_without_traceback(self):
+        bad_out = os.path.join(self.tmp.name, "no_such_dir", "receipt.json")
+        code, _, err = self._run([self.tmp.name, "--json", bad_out])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(err)["error"]["code"], "receipt_unwritable")
+        self.assertNotIn("Traceback", err)
+        with self.assertRaises(OSError):
+            self._run([self.tmp.name, "--json", bad_out, "--debug"])
+
+    def test_unreadable_caption_artifact_records_failed_check_instead_of_crashing(self):
+        os.remove(os.path.join(self.tmp.name, "caption_00001_.txt"))
+        os.mkdir(os.path.join(self.tmp.name, "caption_00001_.txt"))
+        result = audition_receipt.check_run(self.tmp.name)
+        cap = [c for c in result["checks"] if c["check"] == "caption:non_empty"][0]
+        self.assertFalse(cap["ok"])
+        self.assertIn("unreadable caption", cap["detail"])
+
 
 class ZeroDependencyTests(unittest.TestCase):
     """The empty runtime dependency list is a promise SECURITY.md and the landing

@@ -11,6 +11,7 @@ Dates are verification dates; the 30-day freshness rule applies (stale = advisor
 Run:  python kb/build_db.py        (from repo root; writes kb/fxdub.db)
 Query examples: see kb/README.md
 """
+import argparse
 import datetime
 import os
 import sqlite3
@@ -327,7 +328,12 @@ NEXT_ACTIONS = [
     ('Next consumer step (NOT fx-dub scope): audiobooker gains an optional [verify] extra depending on fx-dub, supplies its own ASR, adapts compiled utterances into Line dicts, and runs the receipt automatically at the TAIL OF A RENDER - never as a command the user must know exists. That last point is the whole lesson of its master_check() defect; a verifier nobody invokes verifies nothing.', 'audiobooker session', 'open'),
 ]
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Rebuild kb/fxdub.db from the seed data in kb/build_db.py."
+    )
+    parser.parse_args(argv)
+
     # Drop-and-recreate in place rather than deleting the file: on Windows an open
     # reader (a test, a DB browser) holds a lock and os.remove raises WinError 32.
     c = sqlite3.connect(DB)

@@ -344,6 +344,19 @@ def _flatten(words: Sequence[Word]) -> list[Word]:
     return flat
 
 
+def _bisect_left(indices: list[int], target: int) -> int:
+    """Return the first index in sorted ``indices`` with ``indices[i] >= target``."""
+    lo = 0
+    hi = len(indices)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if indices[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
 # --------------------------------------------------------------------------
 # Alignment
 # --------------------------------------------------------------------------
@@ -372,9 +385,13 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
     Returns an :class:`AlignResult`. Never performs IO.
     """
     flat = _flatten(normalize_words(words))
+    positions: dict[str, list[int]] = {}
+    for idx, word in enumerate(flat):
+        positions.setdefault(word["text"], []).append(idx)
     cursor = 0
     matched: list[MatchedLine] = []
     claimed: set[int] = set()
+    flat_len = len(flat)
 
     for line in lines:
         if not isinstance(line, dict):
@@ -385,11 +402,31 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
         text = raw_text if isinstance(raw_text, str) else ""
         want = normalize_text(text)
         hit = None
-        if want:
-            for start in range(cursor, len(flat) - len(want) + 1):
-                if all(flat[start + i]["text"] == want[i] for i in range(len(want))):
-                    hit = start
+        want_len = len(want)
+        if want_len and cursor + want_len <= flat_len:
+            anchor_offset = -1
+            anchor_positions: list[int] | None = None
+            for i, token in enumerate(want):
+                token_positions = positions.get(token)
+                if not token_positions:
+                    anchor_positions = None
                     break
+                if anchor_positions is None or len(token_positions) < len(anchor_positions):
+                    anchor_offset = i
+                    anchor_positions = token_positions
+            if anchor_positions is not None:
+                min_pos = cursor + anchor_offset
+                max_pos = flat_len - want_len + anchor_offset
+                pos_idx = _bisect_left(anchor_positions, min_pos)
+                while pos_idx < len(anchor_positions):
+                    pos = anchor_positions[pos_idx]
+                    if pos > max_pos:
+                        break
+                    start = pos - anchor_offset
+                    if all(flat[start + i]["text"] == want[i] for i in range(want_len)):
+                        hit = start
+                        break
+                    pos_idx += 1
         if hit is None:
             matched.append({
                 "speaker": speaker,

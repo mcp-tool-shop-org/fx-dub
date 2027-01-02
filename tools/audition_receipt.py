@@ -360,27 +360,33 @@ def check_run(run_dir: str, bed_gain_db: float = DEFAULT_BED_GAIN_DB,
     # --- semantic trail (choice H) ----------------------------------------------------
     path = found.get("caption")
     if path:
-        text = _read_text(path).strip()
-        measured["caption_chars"] = len(text)
-        record("caption:non_empty", len(text) > 0,
-               "{0} chars".format(len(text)),
-               "dispatch choice H (the semantic intermediate must reach the manifest)")
+        try:
+            text = _read_text(path).strip()
+        except OSError as exc:
+            record("caption:non_empty", False,
+                   "unreadable caption: {0}".format(exc),
+                   "dispatch choice H (the semantic intermediate must reach the manifest)")
+        else:
+            measured["caption_chars"] = len(text)
+            record("caption:non_empty", len(text) > 0,
+                   "{0} chars".format(len(text)),
+                   "dispatch choice H (the semantic intermediate must reach the manifest)")
 
-        # The caption is not decoration: it feeds the audio prompt. Nothing in the
-        # pipeline ever compared it to the picture, and on the delivered run it
-        # claimed "two men ... facing each other" over a one-man shot (measured
-        # 2026-08-23 from decoded frames, confirmed by the Director). We cannot see
-        # pixels from a zero-dependency package -- but the scene contract already
-        # states who is on frame, so the caption can be checked against THAT.
-        claimed = caption_person_count(text)
-        declared = scene_on_frame_count(scene) if scene else None
-        if claimed is not None and declared is not None:
-            measured["caption_person_count"] = claimed
-            measured["scene_on_frame_count"] = declared
-            record("caption:person_count_matches_cast", claimed == declared,
-                   "caption claims {0}, scene declares {1} on frame".format(claimed, declared),
-                   "trap: Florence-2 captioned two men into a one-man shot and the "
-                   "caption drives the audio prompt")
+            # The caption is not decoration: it feeds the audio prompt. Nothing in the
+            # pipeline ever compared it to the picture, and on the delivered run it
+            # claimed "two men ... facing each other" over a one-man shot (measured
+            # 2026-08-23 from decoded frames, confirmed by the Director). We cannot see
+            # pixels from a zero-dependency package -- but the scene contract already
+            # states who is on frame, so the caption can be checked against THAT.
+            claimed = caption_person_count(text)
+            declared = scene_on_frame_count(scene) if scene else None
+            if claimed is not None and declared is not None:
+                measured["caption_person_count"] = claimed
+                measured["scene_on_frame_count"] = declared
+                record("caption:person_count_matches_cast", claimed == declared,
+                       "caption claims {0}, scene declares {1} on frame".format(claimed, declared),
+                       "trap: Florence-2 captioned two men into a one-man shot and the "
+                       "caption drives the audio prompt")
 
     # Never the caller's absolute path — see _run_label. The key stays `run_dir`
     # so the receipt schema is unchanged for anything already reading it.
@@ -425,6 +431,17 @@ def main(argv=None) -> int:
             "message": "No run directory at {0!r}.".format(args.run_dir),
             "hint": "Download the job's artifacts into one directory first; the tool "
                     "matches them by filename_prefix stem (mix*.flac, stem_vo*.flac, ...).",
+        }}, indent=2), file=sys.stderr)
+        return 2
+    try:
+        os.listdir(args.run_dir)
+    except OSError as exc:
+        if args.debug:
+            raise
+        print(json.dumps({"error": {
+            "code": "run_dir_unreadable",
+            "message": "Could not read run directory {0!r}: {1}".format(args.run_dir, exc),
+            "hint": "Check permissions on the run directory before re-running.",
         }}, indent=2), file=sys.stderr)
         return 2
 

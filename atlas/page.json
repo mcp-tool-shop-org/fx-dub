@@ -23,6 +23,16 @@
     {
       "doors": 2,
       "importedBy": [],
+      "importedByTests": [
+        "tests"
+      ],
+      "kind": "part",
+      "name": "kb",
+      "partLabel": "kb"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
       "importedByTests": [],
       "kind": "part",
       "name": "root",
@@ -41,24 +51,39 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 3,
+      "changed": 14,
       "moved": 0,
-      "parts": 2,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "import-added",
+        "sentence": "tests now imports kb.",
+        "subjects": [
+          "tests",
+          "kb"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "ci's pull request trigger no longer names `.github/workflows/**`, `atlas/**`, `docs/assets/**`, `docs/scenes/**`, `fuzz/**`, `kb/**`, `pyproject.toml`, `site/astro.config.mjs`, `site/package-lock.json`, `site/package.json`, `tests/**`, `tools/**`, `uv.lock`, `verify.sh` and `workflows/**`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2027-01-02; 3 files changed content.",
+        "sentence": "14 files changed content, across 6 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b290ca0e52efd4fb99209290d91f32234bbe50d4",
-      "generatedAt": "2027-01-02T03:57:57.662Z"
+      "commit": "a543bf9a5d877173b7a7b382c8cc704d166bf43c",
+      "generatedAt": "2027-01-02T04:43:44.150Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
@@ -66,9 +91,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 1,
-  "commit": "a543bf9a5d877173b7a7b382c8cc704d166bf43c",
+  "commit": "30def3c9b484db1e9e2256fc556a609143572b8b",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Python (24 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 6 doors; ci and release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run fxdub-dialogue and fxdub-receipt.",
+  "derived": "10 parts, mostly Python (24 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 6 doors; ci and release each reach 4 parts, and ci is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run fxdub-dialogue and fxdub-receipt.",
   "doors": [
     {
       "checks": [],
@@ -93,6 +118,11 @@
           "files": 16
         },
         {
+          "boundary": "kb",
+          "depth": 1,
+          "files": 1
+        },
+        {
           "boundary": "tools",
           "depth": 1,
           "files": 6
@@ -107,7 +137,7 @@
       "sends": [],
       "stages": [],
       "triggers": [
-        "on a pull request touching 15 paths",
+        "on a pull request",
         "on a push to main touching 15 paths",
         "or by hand"
       ]
@@ -133,6 +163,11 @@
           "boundary": "tests",
           "depth": 0,
           "files": 16
+        },
+        {
+          "boundary": "kb",
+          "depth": 1,
+          "files": 1
         },
         {
           "boundary": "tools",
@@ -271,6 +306,11 @@
     {
       "from": "tests",
       "fromTests": true,
+      "to": "kb"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
       "to": "tools"
     }
   ],
@@ -283,11 +323,11 @@
       ]
     }
   ],
-  "generatedAt": "2027-01-02T04:43:44.150Z",
+  "generatedAt": "2027-01-02T08:14:21.073Z",
   "limits": [
     "8 imports could not be resolved: `tests/test_fuzz_corpus.py` imports `audition_receipt`, which is no module on its import path and no declared dependency; `tests/test_fuzz_corpus.py` imports `dialogue_receipt`, which is no module on its import path and no declared dependency; `tests/test_fuzz_corpus.py` imports `flac_info`, which is no module on its import path and no declared dependency; and 5 more.",
     "1 write and 3 reads use paths built at run time and are not named here.",
-    "2 writes and 4 reads go to a path their caller passes, not to this repository.",
+    "2 writes and 5 reads go to a path their caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
@@ -322,7 +362,7 @@
   "summaryFrom": null,
   "testFiles": 16,
   "testedBy": {
-    "kb": 0,
+    "kb": 1,
     "tools": 6
   },
   "testedCodeParts": 2,
@@ -330,13 +370,7 @@
   "unread": [],
   "unreadFiles": 0,
   "unreadNote": [],
-  "untested": [
-    {
-      "part": "kb",
-      "partLabel": "kb",
-      "testedBy": 0
-    }
-  ],
+  "untested": [],
   "untestedNote": [],
   "written": 1
 }

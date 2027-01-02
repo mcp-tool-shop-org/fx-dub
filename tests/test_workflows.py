@@ -173,15 +173,17 @@ class WorkflowTriggerTests(unittest.TestCase):
                 self.assertIn("workflow_dispatch", parse_triggers(_read(path)),
                               "{0} has no manual fallback".format(name))
 
-    def test_ci_stays_paths_gated_on_both_triggers(self):
-        """A trigger that loses its paths filter fires on every README typo."""
+    def test_ci_stays_paths_gated_on_push_and_reports_on_all_pull_requests(self):
+        """`push` on main stays paths-gated; `pull_request` omits `paths` so required checks
+        still report on docs-only pull requests instead of stalling merges."""
         triggers = parse_triggers(_read(os.path.join(REPO_ROOT, ".github", "workflows", "ci.yml")))
-        for trigger in CODE_CHANGE_TRIGGERS:
-            with self.subTest(trigger=trigger):
-                paths = triggers[trigger].get("paths[]", [])
-                self.assertTrue(paths, "ci.yml {0} lost its paths filter".format(trigger))
-                for required in REQUIRED_CI_PATHS:
-                    self.assertIn(required, paths)
+        push_paths = triggers["push"].get("paths[]", [])
+        self.assertTrue(push_paths, "ci.yml push lost its paths filter")
+        for required in REQUIRED_CI_PATHS:
+            self.assertIn(required, push_paths)
+        self.assertIn("pull_request", triggers)
+        self.assertEqual([], triggers["pull_request"].get("paths[]", []),
+                         "ci.yml pull_request must not paths-filter required checks")
 
     def test_ci_push_is_scoped_to_the_default_branch(self):
         """The specific fix, asserted directly so a revert is loud."""

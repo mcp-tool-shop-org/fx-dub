@@ -166,6 +166,30 @@ class RedGateTests(unittest.TestCase):
         result = dialogue_receipt.check_dialogue(SCENE, words(*(a + b + c)))
         self.assertFails(result, "fits_clip")
 
+    def test_catches_tight_turn_gap_between_speakers(self):
+        paced_scene = dict(SCENE, min_gap_between_speakers_s=0.5)
+        a, end_a = say("Hey how's it going", 0.4, "speaker_0")
+        b, end_b = say("Not bad Can't complain", end_a + 0.1, "speaker_1")
+        c, _ = say("Good to hear good to hear", end_b + 0.6, "speaker_0")
+        result = dialogue_receipt.check_dialogue(paced_scene, words(*(a + b + c)))
+        self.assertFails(result, "turn_gaps")
+        row = [c for c in result["checks"] if c["check"] == "turn_gaps"][0]
+        self.assertIn("VOICE->MAC", row["detail"])
+
+    def test_same_speaker_consecutive_lines_do_not_trip_turn_gaps(self):
+        same_speaker_scene = {
+            "clip_duration_s": 10.062,
+            "min_gap_between_speakers_s": 0.5,
+            "lines": [
+                {"speaker": "VOICE", "text": "Hey, how's it going?"},
+                {"speaker": "VOICE", "text": "Good to hear, good to hear."},
+            ],
+        }
+        a, end_a = say("Hey how's it going", 0.4, "speaker_0")
+        b, _ = say("Good to hear good to hear", end_a + 0.1, "speaker_0")
+        result = dialogue_receipt.check_dialogue(same_speaker_scene, words(*(a + b)))
+        self.assertPasses(result, "turn_gaps")
+
 
 class ParsingTests(unittest.TestCase):
     def test_normalize_strips_punctuation_but_keeps_apostrophes(self):
@@ -332,3 +356,45 @@ class CliContractTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             dialogue_receipt.main([os.path.join(self.tmp.name, "nope.json"),
                                    self.words, "--debug"])
+
+    def test_directory_as_scene_exits_two_without_traceback(self):
+        code, _, err = self._run([self.tmp.name, self.words])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(err)["error"]["code"], "scene_unreadable")
+        self.assertNotIn("Traceback", err)
+        with self.assertRaises(OSError):
+            dialogue_receipt.main([self.tmp.name, self.words, "--debug"])
+
+    def test_directory_as_words_exits_two_without_traceback(self):
+        code, _, err = self._run([self.scene, self.tmp.name])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(err)["error"]["code"], "words_unreadable")
+        self.assertNotIn("Traceback", err)
+        with self.assertRaises(OSError):
+            dialogue_receipt.main([self.scene, self.tmp.name, "--debug"])
+
+    def test_malformed_words_and_non_object_scene_exit_two(self):
+        bad_words = os.path.join(self.tmp.name, "bad_words.json")
+        with open(bad_words, "w", encoding="utf-8") as fh:
+            fh.write("{not json")
+        code, _, err = self._run([self.scene, bad_words])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(err)["error"]["code"], "words_malformed")
+        with self.assertRaises(ValueError):
+            dialogue_receipt.main([self.scene, bad_words, "--debug"])
+
+        list_scene = os.path.join(self.tmp.name, "list_scene.json")
+        with open(list_scene, "w", encoding="utf-8") as fh:
+            fh.write("[]")
+        code, _, err = self._run([list_scene, self.words])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(err)["error"]["code"], "scene_malformed")
+
+    def test_unwritable_json_output_exits_two_without_traceback(self):
+        missing_dir_out = os.path.join(self.tmp.name, "missing_dir", "receipt.json")
+        code, _, err = self._run([self.scene, self.words, "--json", missing_dir_out])
+        self.assertEqual(code, 2)
+        self.assertEqual(json.loads(err)["error"]["code"], "receipt_unwritable")
+        self.assertNotIn("Traceback", err)
+        with self.assertRaises(OSError):
+            dialogue_receipt.main([self.scene, self.words, "--json", missing_dir_out, "--debug"])

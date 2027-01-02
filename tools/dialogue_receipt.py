@@ -308,6 +308,12 @@ def main(argv=None) -> int:
             raise
         return _fail("scene_not_found", "No scene file at {0!r}.".format(args.scene),
                      "Scenes live in docs/scenes/. Pass the path to the .json, not the scene name.")
+    except OSError as exc:
+        if args.debug:
+            raise
+        return _fail("scene_unreadable",
+                     "Could not read scene file {0!r}: {1}".format(args.scene, exc),
+                     "Pass a readable scene JSON file path, not a directory or inaccessible path.")
     except (json.JSONDecodeError, ValueError) as exc:
         if args.debug:
             raise
@@ -322,6 +328,12 @@ def main(argv=None) -> int:
         return _fail("words_not_found", "No transcript at {0!r}.".format(args.words),
                      "Produce one with vo_graphs.transcribe() and save output slot 2 "
                      "(the word list) via SaveText.")
+    except OSError as exc:
+        if args.debug:
+            raise
+        return _fail("words_unreadable",
+                     "Could not read transcript {0!r}: {1}".format(args.words, exc),
+                     "Pass a readable word-level transcript JSON file path, not a directory.")
     except (json.JSONDecodeError, TypeError, ValueError) as exc:
         if args.debug:
             raise
