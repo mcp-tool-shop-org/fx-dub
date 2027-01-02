@@ -1108,7 +1108,7 @@
             "verdict",
             "write_run"
           ],
-          "hash": "381dbbc6142ff81a50b9988c26bce7b1d400b5301b718505a7f6ef64208ed352",
+          "hash": "4b0dfbc3006d72f70b8d61f60593093f63216503a154dd63a6f63d7a85588956",
           "importOrder": [
             "tools/audition_receipt.py",
             "tests/flac_info.py",
@@ -1273,7 +1273,7 @@
       "unresolvedSites": 7
     },
     {
-      "dynamicReads": 1,
+      "dynamicReads": 3,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
@@ -1307,17 +1307,27 @@
             {
               "in": "check_run",
               "kind": "except",
-              "line": 247
+              "line": 243
             },
             {
               "in": "check_run",
               "kind": "except",
-              "line": 295
+              "line": 291
             },
             {
               "in": "check_run",
               "kind": "except",
-              "line": 337
+              "line": 334
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 437
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 438
             },
             {
               "in": "main",
@@ -1327,29 +1337,19 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 441
+              "line": 455
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 443
-            },
-            {
-              "in": "main",
-              "kind": "except",
-              "line": 458
-            },
-            {
-              "in": "main",
-              "kind": "raise",
-              "line": 460
+              "line": 457
             },
             {
               "kind": "raise",
-              "line": 471
+              "line": 468
             }
           ],
-          "hash": "f7f875e99e36a2996f8ca70613fbd10c3e637b136f838d45ad6e9c54bb9b19e3",
+          "hash": "5036fd7fa13af974e517b719ad87dd3029910cc5523f9caa524596a225508f73",
           "importsFiles": [
             "tools/media_probe.py"
           ],
@@ -1358,22 +1358,30 @@
             {
               "calls": [
                 {
-                  "line": 246,
+                  "line": 242,
+                  "name": "STREAMINFO_BYTES",
+                  "passed": true,
+                  "target": {
+                    "file": "tools/media_probe.py"
+                  }
+                },
+                {
+                  "line": 242,
                   "name": "parse_streaminfo",
                   "target": {
                     "file": "tools/media_probe.py"
                   }
                 },
                 {
-                  "line": 294,
+                  "line": 290,
                   "name": "parse_lufs",
                   "target": {
                     "file": "tools/media_probe.py"
                   }
                 },
                 {
-                  "line": 336,
-                  "name": "probe_mp4",
+                  "line": 333,
+                  "name": "probe_mp4_stream",
                   "target": {
                     "file": "tools/media_probe.py"
                   }
@@ -1387,7 +1395,16 @@
             {
               "calls": [
                 {
-                  "line": 246,
+                  "line": 242,
+                  "name": "STREAMINFO_BYTES",
+                  "passed": true,
+                  "target": {
+                    "file": "tools/media_probe.py"
+                  },
+                  "via": "check_run"
+                },
+                {
+                  "line": 242,
                   "name": "parse_streaminfo",
                   "target": {
                     "file": "tools/media_probe.py"
@@ -1395,7 +1412,7 @@
                   "via": "check_run"
                 },
                 {
-                  "line": 294,
+                  "line": 290,
                   "name": "parse_lufs",
                   "target": {
                     "file": "tools/media_probe.py"
@@ -1403,8 +1420,15 @@
                   "via": "check_run"
                 },
                 {
-                  "line": 336,
-                  "name": "probe_mp4",
+                  "inner": [
+                    {
+                      "line": 144,
+                      "name": "seek",
+                      "target": null
+                    }
+                  ],
+                  "line": 333,
+                  "name": "probe_mp4_stream",
                   "target": {
                     "file": "tools/media_probe.py"
                   },
@@ -1592,85 +1616,113 @@
           ]
         },
         {
+          "entry": "probe_mp4_stream",
+          "entryRule": 4,
           "exports": [
             "parse_lufs",
             "parse_streaminfo",
-            "probe_mp4"
+            "probe_mp4",
+            "probe_mp4_stream"
           ],
           "failurePaths": [
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 25
+              "line": 28
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 27
+              "line": 30
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 29
+              "line": 32
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 33
+              "line": 36
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 38
+              "line": 41
             },
             {
               "in": "parse_streaminfo",
               "kind": "raise",
-              "line": 48
+              "line": 51
+            },
+            {
+              "in": "read",
+              "kind": "raise",
+              "line": 74
+            },
+            {
+              "in": "read",
+              "kind": "raise",
+              "line": 77
             },
             {
               "in": "_boxes",
               "kind": "raise",
-              "line": 68
+              "line": 89
             },
             {
               "in": "_boxes",
               "kind": "raise",
-              "line": 73
+              "line": 94
             },
             {
               "in": "_boxes",
               "kind": "raise",
-              "line": 79
+              "line": 100
             },
             {
               "in": "probe_mp4",
               "kind": "raise",
-              "line": 112
+              "line": 134
             },
             {
-              "in": "probe_mp4",
+              "in": "_probe_mp4",
               "kind": "raise",
-              "line": 137
-            },
-            {
-              "in": "parse_lufs",
-              "kind": "raise",
-              "line": 159
+              "line": 172
             },
             {
               "in": "parse_lufs",
               "kind": "raise",
-              "line": 162
+              "line": 194
             },
             {
               "in": "parse_lufs",
               "kind": "raise",
-              "line": 165
+              "line": 197
+            },
+            {
+              "in": "parse_lufs",
+              "kind": "raise",
+              "line": 200
             }
           ],
-          "hash": "989e431399e4ff58e748838ba5128f2850b185edd8cae4ee204bc9a4b255fcd5",
-          "path": "tools/media_probe.py"
+          "hash": "c373de247b1b0cea7206aacb29e8202a02455191060913dbb6614963f9c1b18b",
+          "path": "tools/media_probe.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 144,
+                  "name": "seek",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "probe_mp4_stream"
+            }
+          ]
         },
         {
           "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1784,14 +1836,14 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 5,
+          "reads": 4,
           "where": [
             "caller"
           ],
           "writes": 2
         }
       ],
-      "outsideReads": 5,
+      "outsideReads": 4,
       "outsideWrites": 2,
       "role": "code",
       "testRunners": [
@@ -2817,7 +2869,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "b290ca0e52efd4fb99209290d91f32234bbe50d4",
+    "commit": "a543bf9a5d877173b7a7b382c8cc704d166bf43c",
     "tracked": 184
   },
   "landings": [
