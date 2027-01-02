@@ -351,11 +351,13 @@ def check_run(run_dir: str, bed_gain_db: float = DEFAULT_BED_GAIN_DB,
             record("dub:frames_intact", info["frame_count"] == FIXTURE_FRAMES,
                    "{0} frames (fixture has {1})".format(info["frame_count"], FIXTURE_FRAMES),
                    "trap: skip_first_frames on the loader silently truncates the dub")
-            durations = [t["duration_s"] for t in info["tracks"] if t["handler"] == "vide"]
-            record("dub:duration", bool(durations) and all(
+            video = [t["duration_s"] for t in info["tracks"] if t["handler"] == "vide"]
+            audio = [t["duration_s"] for t in info["tracks"] if t["handler"] == "soun"]
+            record("dub:duration", bool(video and audio) and all(
                 value is not None and abs(value - FIXTURE_DURATION_S) <= DURATION_TOLERANCE_S
-                for value in durations),
-                "video durations {0} (fixture {1:.3f}s)".format(durations, FIXTURE_DURATION_S),
+                for value in video + audio),
+                "video durations {0}, audio durations {1} (fixture {2:.3f}s)".format(
+                    video, audio, FIXTURE_DURATION_S),
                 "fixture cross-verified 2026-08-21")
 
     # --- semantic trail (choice H) ----------------------------------------------------

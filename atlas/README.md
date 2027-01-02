@@ -1,21 +1,14 @@
 # fx-dub: how it works
 
-Mapped at 2026-12-08 from commit 80db4bd by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit b290ca0 by Atlas 1.28.0.
 
 ## What this is
 
 10 parts, mostly Python (24 files), CSS (2), TypeScript (2), Astro (1), JavaScript (1) and shell (1). Work enters through 6 doors; ci and release each reach 3 parts, and ci is followed because a pull request goes through it. It publishes to PyPI. It deploys a site to GitHub Pages. People run fxdub-dialogue and fxdub-receipt.
 
-## What changed since 2026-12-05 (8ce8ec9)
+## What changed since 2026-12-08 (80db4bd)
 
-- fuzz now imports tools.
-- ci's pull request trigger now also names `fuzz/**` and `uv.lock`.
-- ci's push trigger now also names `fuzz/**` and `uv.lock`.
-- release now also starts when a tag matching `v*` is pushed.
-- And 2 more changes to doors.
-- fuzz/fuzz_fx_dub.py is now read by tests/test_fuzz_corpus.py.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 6 files added and 17 changed content, across 6 parts.
+Nothing structural changed since 2026-12-08; 19 files changed content.
 
 ## What comes in
 

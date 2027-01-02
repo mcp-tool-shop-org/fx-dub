@@ -364,9 +364,9 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
     second defect cost another render.
 
     ``diarized_speaker`` on a matched line is a **majority vote** over the
-    speaker ids of that line's tokens. It is evidence about who rendered the
-    line, not an assertion: a diarizer that splits one voice across two ids, or
-    merges two voices into one, is a known failure mode of diarization itself.
+    speaker ids of that line's tokens. Among ids tied for the most tokens,
+    the first to appear in the line wins. Diarization can split one voice
+    across two ids or merge two voices into one.
     Treat a casting finding as a reason to listen, not as proof.
 
     Returns an :class:`AlignResult`. Never performs IO.
@@ -399,7 +399,12 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
             continue
         run = flat[hit:hit + len(want)]
         claimed.update(range(hit, hit + len(want)))
-        speakers = [w["speaker"] for w in run if w.get("speaker") is not None]
+        # Dict iteration preserves token order. max keeps the first tied id.
+        votes: dict[str, int] = {}
+        for word in run:
+            voice = word.get("speaker")
+            if voice is not None:
+                votes[voice] = votes.get(voice, 0) + 1
         # widest gap between consecutive tokens inside the line -- the pause check
         gaps = [run[i + 1]["start"] - run[i]["end"] for i in range(len(run) - 1)]
         matched.append({
@@ -409,7 +414,7 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
             "found": True,
             "start": round(run[0]["start"], 3),
             "end": round(run[-1]["end"], 3),
-            "diarized_speaker": max(set(speakers), key=speakers.count) if speakers else None,
+            "diarized_speaker": max(votes, key=votes.__getitem__, default=None),
             "max_internal_gap_s": round(max(gaps), 3) if gaps else 0.0,
         })
         cursor = hit + len(want)
