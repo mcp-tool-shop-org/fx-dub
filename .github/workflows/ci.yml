@@ -27,22 +27,6 @@ on:
       - 'site/package-lock.json'
       - 'site/astro.config.mjs'
   pull_request:
-    paths:
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - 'tools/**'
-      - 'kb/**'
-      - 'tests/**'
-      - 'fuzz/**'
-      - 'workflows/**'
-      - 'docs/scenes/**'
-      - 'docs/assets/**'
-      - 'verify.sh'
-      - '.github/workflows/**'
-      - 'atlas/**'
-      - 'site/package.json'
-      - 'site/package-lock.json'
-      - 'site/astro.config.mjs'
   workflow_dispatch:
 
 concurrency:

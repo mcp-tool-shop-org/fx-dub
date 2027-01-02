@@ -200,6 +200,55 @@ class AlignLinesTests(unittest.TestCase):
         """Documented promise: the alignment core touches no filesystem."""
         self.assertNotIn("open", verify.align_lines.__code__.co_names)
 
+    def test_indexed_alignment_picks_earliest_match_with_common_prefix_and_missing_lines(self):
+        """Rare-token indexing preserves exact earliest-match order on duplicates and misses."""
+        transcript = words(
+            ("the cat sat", "s0"),
+            ("the dog ran", "s1"),
+            ("the cat sat", "s0"),
+            ("the fox hid", "s1"),
+        )
+        script = [
+            {"speaker": "A", "text": "the absent phrase"},
+            {"speaker": "A", "text": "the cat sat"},
+            {"speaker": "B", "text": "the cat jumped"},
+            {"speaker": "B", "text": "the cat sat"},
+            {"speaker": "A", "text": "the dog ran"},
+        ]
+        result = verify.align_lines(script, transcript)
+        self.assertEqual([m["found"] for m in result.matched], [False, True, False, True, False])
+        self.assertAlmostEqual(result.matched[1]["start"], 0.0, places=3)
+        self.assertGreater(result.matched[3]["start"], result.matched[1]["end"])
+        self.assertEqual([w["text"] for w in result.unconsumed],
+                         ["the", "dog", "ran", "the", "fox", "hid"])
+
+    def test_align_lines_scales_linearly_when_many_lines_are_missing(self):
+        """2,000 lines with 10% missing must stay sub-second instead of O(N^2)."""
+        import time
+
+        script = []
+        spoken = []
+        t = 0.0
+        missing_indices = set()
+        for idx in range(2000):
+            line_text = f"the common prefix line{idx} end{idx}"
+            script.append({"speaker": "A" if idx % 2 == 0 else "B", "text": line_text})
+            if idx % 10 == 5:
+                missing_indices.add(idx)
+                continue
+            for token in line_text.split():
+                spoken.append({"text": token, "start": t, "end": t + 0.1, "speaker": "s0"})
+                t += 0.12
+
+        started = time.perf_counter()
+        result = verify.align_lines(script, spoken)
+        elapsed = time.perf_counter() - started
+
+        found_missing = {i for i, m in enumerate(result.matched) if not m["found"]}
+        self.assertEqual(found_missing, missing_indices)
+        self.assertEqual(result.unconsumed, [])
+        self.assertLess(elapsed, 1.5, f"align_lines took {elapsed:.3f}s on 2,000 lines")
+
 
 class AlignResultTests(unittest.TestCase):
     def setUp(self):

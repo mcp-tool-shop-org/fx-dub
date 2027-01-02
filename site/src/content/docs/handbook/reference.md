@@ -30,10 +30,12 @@ fxdub-dialogue <scene.json> <words.json> [--only-speaker NAME] [--json OUT] [--d
 | `code` | Cause |
 |---|---|
 | `scene_not_found` | no file at the scene path |
+| `scene_unreadable` | scene path could not be read (e.g., directory or permissions) |
 | `scene_malformed` | scene is not valid JSON |
 | `empty_contract` | the scene has no `lines` |
 | `unknown_speaker` | `--only-speaker` names a character absent from the scene |
 | `words_not_found` | no file at the transcript path |
+| `words_unreadable` | transcript path could not be read (e.g., directory or permissions) |
 | `words_malformed` | transcript is not valid JSON |
 | `receipt_unwritable` | `--json` path is not writable |
 
@@ -62,6 +64,15 @@ caption*.txt   dubbed*.mp4
 
 The `bed_lufs` manifest is **required** — R128 gates a quiet bed out of the mix
 master, so ducking depth is unmeasurable without a meter on the bed stem.
+
+### Error codes
+
+| `code` | Cause |
+|---|---|
+| `run_dir_not_found` | no directory at the run path |
+| `run_dir_unreadable` | run directory could not be read (e.g., permissions) |
+| `scene_unreadable` | `--scene` file is missing, unreadable, or not valid JSON |
+| `receipt_unwritable` | `--json` path is not writable |
 
 ### Contract values
 
@@ -125,7 +136,7 @@ row shape. Types `Word`, `Line`, `MatchedLine` and `AlignResult` are exported to
 
 | Function | Returns |
 |---|---|
-| `check_run(run_dir, bed_gain_db=-9.0)` | `{"checks": [...], "measured": {...}}` |
+| `check_run(run_dir, bed_gain_db=-9.0, scene=None)` | `{"checks": [...], "measured": {...}}` |
 | `render(result)` | the markdown receipt |
 
 Never raises on a bad artifact — a malformed file is a failed check, not a crash.

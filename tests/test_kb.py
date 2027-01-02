@@ -294,6 +294,38 @@ class KnowledgeDbIdempotencyTests(unittest.TestCase):
         for view in VIEWS:
             self.assertIn(("view", view), objects)
 
+    def test_help_flag_exits_zero_without_modifying_database(self):
+        """Running build_db.py --help must print usage and leave kb/fxdub.db untouched."""
+        import importlib.util
+        import io
+
+        with open(DB_PATH, "rb") as fh:
+            before_bytes = fh.read()
+        before_mtime = os.path.getmtime(DB_PATH)
+        proc = subprocess.run(
+            [sys.executable, os.path.join("kb", "build_db.py"), "--help"],
+            cwd=REPO_ROOT, capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("usage:", proc.stdout.lower())
+        with open(DB_PATH, "rb") as fh:
+            self.assertEqual(fh.read(), before_bytes)
+        self.assertEqual(os.path.getmtime(DB_PATH), before_mtime)
+
+        # Also exercise main(["--help"]) in-process so coverage tracks the argparse guard.
+        spec = importlib.util.spec_from_file_location("kb_build_db_help_test", BUILD_SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            with self.assertRaises(SystemExit) as cm:
+                mod.main(["--help"])
+        self.assertEqual(cm.exception.code, 0)
+        self.assertIn("usage:", buf.getvalue().lower())
+        with open(DB_PATH, "rb") as fh:
+            self.assertEqual(fh.read(), before_bytes)
+
 
 if __name__ == "__main__":
     unittest.main()

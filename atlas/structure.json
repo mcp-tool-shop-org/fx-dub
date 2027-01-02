@@ -13,7 +13,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "ff30e96b31990b134e49def186d73ae3e422e157bfbba5cceecab10085f596d2",
+          "hash": "8933f4dbda4ab515f2c314c4e09458a54f2e48fd27d47e7c891f122b5f7130c3",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -335,7 +335,7 @@
           "exports": [
             "main"
           ],
-          "hash": "edf32f0fbde2501b8aa65245f6f391432d1b1bfa55a7b2e443a7c360e1b12ec4",
+          "hash": "052f5c9cca38aa3ba85f91caf0d3e21f6c948fc2152c2769086a4956cf9efde1",
           "path": "kb/build_db.py"
         },
         {
@@ -350,7 +350,11 @@
       "name": "kb",
       "origin": "mixed",
       "role": "code",
-      "testedBy": 0,
+      "testRunners": [
+        "pytest",
+        "unittest"
+      ],
+      "testedBy": 1,
       "unresolvedSites": 0
     },
     {
@@ -406,7 +410,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "c893e9dbdfcd2e81841dde33678b37c4f269bbc81521ee26db635138c7695a69",
+          "hash": "f1d3661348c91ace5b351222c15eece36b5a1c2c157921b800c78e76aff2b55e",
           "path": "README.md"
         },
         {
@@ -800,7 +804,7 @@
           "path": "site/package.json"
         },
         {
-          "hash": "bf0128cce88316872603c3b546b083b05096512b555f852d3675361c2f7b942b",
+          "hash": "582fe4ae3dd07b91382d0a1c5e3e06015500c916f2ae6ec659a5f8c830acc0a7",
           "path": "site/public/llms.txt"
         },
         {
@@ -857,7 +861,7 @@
           "path": "site/src/content/docs/handbook/public-api.md"
         },
         {
-          "hash": "d25338bb71f049e861eec21145d228d66382d39d4bea19563a85e075eb525999",
+          "hash": "3b1d228d42bbd87cb0e1659ccb9b1e756d89c34e70d04224614e8b742c901b6e",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -1108,7 +1112,7 @@
             "verdict",
             "write_run"
           ],
-          "hash": "4b0dfbc3006d72f70b8d61f60593093f63216503a154dd63a6f63d7a85588956",
+          "hash": "05a64a90da5181513d0def57c56c784d412a6b4354525661acd0a13e956e9ca8",
           "importOrder": [
             "tools/audition_receipt.py",
             "tests/flac_info.py",
@@ -1129,7 +1133,7 @@
             "say",
             "words"
           ],
-          "hash": "0e75a1158ed7a9a39710ac7ba2221119c63a1fd87457ab81eed651354cb31a01",
+          "hash": "a4b3bf3e04e79b180321dcf6ff8bc35acf9ccf88eefbd9feaed3dfa49ffabda0",
           "importsFiles": [
             "tools/dialogue_receipt.py"
           ],
@@ -1176,8 +1180,8 @@
             "setUpModule",
             "tearDownModule"
           ],
-          "hash": "72ba27b88ffff29f495ce39e5aa7aaa921c1a6f6cf10f5be680b7c2b0f7275bd",
-          "names": [
+          "hash": "7d3bba6e3999f92db421e7c02d30dd13c4fcb10ca1d60f2f4e9397703b512636",
+          "importsFiles": [
             "kb/build_db.py"
           ],
           "path": "tests/test_kb.py",
@@ -1205,7 +1209,7 @@
             "verdicts",
             "words"
           ],
-          "hash": "936736acd77a3391529a7f0933efbb5d13c9575810dd7009f80e87f47e2e88eb",
+          "hash": "aaeb269f1436ce9ff6083798605c1fbc3619eaffa5942672527951dfb257f5c4",
           "importsFiles": [
             "tools/dialogue_receipt.py",
             "tools/verify.py"
@@ -1218,7 +1222,7 @@
           "exports": [
             "build_one_of_each"
           ],
-          "hash": "802c45c20e4eaa188705df573774080506801924e61a90539aa1320fd7af2a61",
+          "hash": "1f6999dc2b6d957fb919ffacda64dd459325b578d3920104f1ae73811b363181",
           "importsFiles": [
             "tests/graph_lint.py",
             "tools/vo_graphs.py"
@@ -1235,7 +1239,7 @@
             "double_fire_problems",
             "parse_triggers"
           ],
-          "hash": "8496967e304724bd70686ccb71c648eea2db52198bf36ac465b635176c9680d4",
+          "hash": "6ec57963bf7a5987b5d9337980f10d372a5dd491ed992682f71de2cc61bb50e6",
           "path": "tests/test_workflows.py",
           "pytestStyle": true,
           "testFramework": "unittest"
@@ -1320,9 +1324,9 @@
               "line": 334
             },
             {
-              "in": "main",
-              "kind": "raise",
-              "line": 437
+              "in": "check_run",
+              "kind": "except",
+              "line": 365
             },
             {
               "in": "main",
@@ -1336,6 +1340,11 @@
             },
             {
               "in": "main",
+              "kind": "raise",
+              "line": 454
+            },
+            {
+              "in": "main",
               "kind": "except",
               "line": 455
             },
@@ -1345,11 +1354,21 @@
               "line": 457
             },
             {
+              "in": "main",
+              "kind": "except",
+              "line": 472
+            },
+            {
+              "in": "main",
               "kind": "raise",
-              "line": 468
+              "line": 474
+            },
+            {
+              "kind": "raise",
+              "line": 485
             }
           ],
-          "hash": "5036fd7fa13af974e517b719ad87dd3029910cc5523f9caa524596a225508f73",
+          "hash": "a3f387cad00aafbf7f30e386c054f291effa132649a28f3994ca50fc34532d3b",
           "importsFiles": [
             "tools/media_probe.py"
           ],
@@ -1490,12 +1509,12 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 319
+              "line": 317
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 321
+              "line": 319
             },
             {
               "in": "main",
@@ -1510,15 +1529,35 @@
             {
               "in": "main",
               "kind": "except",
-              "line": 354
+              "line": 331
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 356
+              "line": 333
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 337
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 339
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 366
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 368
             }
           ],
-          "hash": "4068a4808b59a2a8e19466b50fcf7cd07ae5ba0c7493fe934ba2cd549deaf696",
+          "hash": "a98bfb7d29d64a45717900f45d587acdcceafeabc4de88b5f33c7211c48a5e8c",
           "importsFiles": [
             "tools/__init__.py",
             "tools/verify.py"
@@ -1750,7 +1789,7 @@
               "line": 292
             }
           ],
-          "hash": "dbffd8ded82863e016a51864a6dd343ade0b9f063ff4fa8854201ca9f6c2b7c1",
+          "hash": "47450b32fc745fefc1a779e62a80002db73ba4ab594545ffd6fef2b0b097976d",
           "path": "tools/verify.py"
         },
         {
@@ -1836,14 +1875,14 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 4,
+          "reads": 5,
           "where": [
             "caller"
           ],
           "writes": 2
         }
       ],
-      "outsideReads": 4,
+      "outsideReads": 5,
       "outsideWrites": 2,
       "role": "code",
       "testRunners": [
@@ -2115,6 +2154,15 @@
           "files": 16
         },
         {
+          "boundary": "kb",
+          "depth": 1,
+          "enters": {
+            "file": "kb/build_db.py",
+            "from": "tests/test_kb.py"
+          },
+          "files": 1
+        },
+        {
           "boundary": "tools",
           "depth": 1,
           "enters": {
@@ -2201,24 +2249,7 @@
       ],
       "triggers": [
         {
-          "event": "pull_request",
-          "paths": [
-            ".github/workflows/**",
-            "atlas/**",
-            "docs/assets/**",
-            "docs/scenes/**",
-            "fuzz/**",
-            "kb/**",
-            "pyproject.toml",
-            "site/astro.config.mjs",
-            "site/package-lock.json",
-            "site/package.json",
-            "tests/**",
-            "tools/**",
-            "uv.lock",
-            "verify.sh",
-            "workflows/**"
-          ]
+          "event": "pull_request"
         },
         {
           "branches": [
@@ -2597,6 +2628,15 @@
           "files": 16
         },
         {
+          "boundary": "kb",
+          "depth": 1,
+          "enters": {
+            "file": "kb/build_db.py",
+            "from": "tests/test_kb.py"
+          },
+          "files": 1
+        },
+        {
           "boundary": "tools",
           "depth": 1,
           "enters": {
@@ -2864,12 +2904,18 @@
       "from": "tests",
       "fromTests": true,
       "kind": "file",
+      "to": "kb"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "kind": "file",
       "to": "tools"
     }
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a543bf9a5d877173b7a7b382c8cc704d166bf43c",
+    "commit": "30def3c9b484db1e9e2256fc556a609143572b8b",
     "tracked": 184
   },
   "landings": [
@@ -3113,7 +3159,10 @@
       "writers": [
         {
           "by": "kb/build_db.py",
-          "confidence": "ast"
+          "confidence": "ast",
+          "unless": [
+            "main"
+          ]
         }
       ]
     },

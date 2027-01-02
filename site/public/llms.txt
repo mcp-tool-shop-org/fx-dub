@@ -39,7 +39,7 @@ fxdub-receipt runs/my-run --scene scene.json --bed-gain-db -12 --json receipt.js
 ```
 
 Exit codes: `0` pass · `1` the audio failed its contract (read the receipt) ·
-`2` the tool could not run. Errors print `{code, message, hint}` on stderr.
+`2` the tool could not run. Errors print `{"error": {"code", "message", "hint"}}` on stderr.
 
 ## Load-bearing invariants
 
@@ -116,7 +116,7 @@ graph for one.
 - [PyPI](https://pypi.org/project/fx-dub/)
 - `AGENTS.md` — the durable operating manual for agents working in the repo
 - `HANDOFF.md` — live session state
-- `kb/fxdub.db` — SQLite project database: nodes, models, measured runs, 65
+- `kb/fxdub.db` — SQLite project database: nodes, models, measured runs, 96
   recorded traps, decisions, open actions. Query
   `SELECT * FROM traps ORDER BY severity;` before proposing pipeline changes.
 

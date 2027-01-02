@@ -311,5 +311,37 @@ class PictureStageTests(unittest.TestCase):
             vo_graphs.place_exact("mac.flac", 8.0, 4.0, 10.0625, "p")
 
 
+class MixDialogueAnchoredTests(unittest.TestCase):
+    """Cover the delivered dialogue-anchored mix builder and its AudioMix bounds."""
+
+    def test_emits_valid_graph_with_bed_on_audio_1_and_vo_boost_ahead_of_bus(self):
+        g = vo_graphs.mix_dialogue_anchored(
+            "bed.flac", "vo.flac", "fxdub/mix", vo_gain_db=7, bed_gain_db=-12.0
+        )
+        self.assertEqual([], graph_lint.api_structural_findings(g))
+        self.assertEqual(set(), graph_lint.fired_api(g))
+        boost = [n for n in g.values() if n["class_type"] == "AudioAdjustVolume"][0]
+        mix_node = [n for n in g.values() if n["class_type"] == "AudioMix"][0]
+        save = [n for n in g.values() if n["class_type"] == "SaveAudioAdvanced"][0]
+        self.assertEqual(boost["inputs"]["volume"], 7)
+        self.assertEqual(mix_node["inputs"]["audio_1"], ["1", 0])
+        self.assertEqual(mix_node["inputs"]["audio_2"], ["3", 0])
+        self.assertEqual(mix_node["inputs"]["gain_1_db"], -12.0)
+        self.assertEqual(mix_node["inputs"]["gain_2_db"], 0.0)
+        self.assertEqual(save["inputs"]["filename_prefix"], "fxdub/mix")
+
+    def test_accepts_audiomix_gain_boundaries(self):
+        for bound in (vo_graphs.AUDIOMIX_GAIN_MIN_DB, vo_graphs.AUDIOMIX_GAIN_MAX_DB):
+            with self.subTest(bed_gain_db=bound):
+                g = vo_graphs.mix_dialogue_anchored("bed.flac", "vo.flac", "p", bed_gain_db=bound)
+                self.assertEqual([], graph_lint.api_structural_findings(g))
+
+    def test_rejects_invalid_or_out_of_range_bed_gain_db(self):
+        for bad in (-24.1, 6.1, True, False, float("nan"), float("inf"), "-12"):
+            with self.subTest(bed_gain_db=bad):
+                with self.assertRaises(ValueError):
+                    vo_graphs.mix_dialogue_anchored("bed.flac", "vo.flac", "p", bed_gain_db=bad)
+
+
 if __name__ == "__main__":
     unittest.main()
