@@ -66,7 +66,7 @@ missing line is a result, not an exception. See :func:`align_lines`.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Sequence, TypedDict
 
 __all__ = [
@@ -87,10 +87,22 @@ __all__ = [
 
 #: Words are compared with punctuation and case stripped: a TTS engine's comma
 #: placement is not a content defect, and a transcriber's punctuation is its own
-#: guess. Apostrophes are KEPT on purpose — "cant" and "can't" are the same word,
-#: but dropping the mark makes the diff in a receipt unreadable, and a receipt
-#: nobody can read is a receipt nobody checks.
-_PUNCT = re.compile(r"[^a-z0-9']+")
+#: guess. Curly apostrophes normalize to ASCII ``'`` and Unicode word characters
+#: are preserved so non-ASCII speech is not silently erased.
+_APOSTROPHE_TRANS = str.maketrans({
+    "\u2019": "'",
+    "\u2018": "'",
+    "\u02bc": "'",
+})
+_PUNCT = re.compile(r"[^\w']+|_")
+
+
+class _WordList(list):
+    """Normalized word list carrying malformed-entry diagnostics across API boundaries."""
+
+    def __init__(self, items: Sequence[Any] = (), malformed_entries: Sequence[dict[str, Any]] = ()):
+        super().__init__(items)
+        self.malformed_entries: list[dict[str, Any]] = list(malformed_entries)
 
 
 # --------------------------------------------------------------------------
@@ -114,6 +126,8 @@ class Word(_WordRequired, total=False):
 
     speaker: str | None
     tokens: list[str]
+    type: str
+    logprob: float
 
 
 class _LineRequired(TypedDict):
@@ -157,6 +171,8 @@ class MatchedLine(_MatchedRequired, total=False):
     diarized_speaker: str | None
     max_internal_gap_s: float
     max_gap_s: float | None
+    min_logprob: float
+    mean_logprob: float
 
 
 @dataclass(frozen=True)
@@ -165,11 +181,15 @@ class AlignResult:
 
     :attr:`matched` has one entry per scripted line, in script order, whether or
     not it was found. :attr:`unconsumed` is every rendered token that no scripted
-    line claimed.
+    line claimed. :attr:`audio_events` preserves non-speech ASR event entries
+    (such as ``(laughs)``), and :attr:`malformed_entries` records transcript
+    entries rejected for missing/invalid timestamps, inverted spans, or bad shape.
     """
 
     matched: list[MatchedLine]
     unconsumed: list[Word]
+    audio_events: list[Word] = field(default_factory=list)
+    malformed_entries: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def missing(self) -> list[MatchedLine]:
@@ -220,7 +240,9 @@ class Check:
 def normalize_text(text: str | None) -> list[str]:
     """Split text into comparable word tokens.
 
-    Lowercases, drops punctuation, keeps apostrophes, collapses whitespace::
+    Lowercases, normalizes curly apostrophes to ASCII ``'``, keeps Unicode
+    letters/digits and internal apostrophes, drops punctuation, collapses
+    whitespace::
 
         >>> normalize_text("Not bad. Can't complain!")
         ['not', 'bad', "can't", 'complain']
@@ -231,14 +253,18 @@ def normalize_text(text: str | None) -> list[str]:
     """
     if not isinstance(text, str) or not text:
         return []
-    return [w for w in _PUNCT.sub(" ", text.lower()).split() if w]
+    cleaned = text.translate(_APOSTROPHE_TRANS).lower()
+    out: list[str] = []
+    for token in _PUNCT.sub(" ", cleaned).split():
+        stripped = token.strip("'")
+        if stripped:
+            out.append(stripped)
+    return out
 
 
-def _parse_time(value: Any) -> float | None:
-    """Coerce a word timestamp to a finite float, defaulting ``None`` to ``0.0``."""
-    if value is None:
-        return 0.0
-    if isinstance(value, bool):
+def _parse_finite(value: Any) -> float | None:
+    """Coerce a numeric value to a finite float, returning ``None`` on bad input."""
+    if value is None or isinstance(value, bool):
         return None
     try:
         parsed = float(value)
@@ -246,6 +272,124 @@ def _parse_time(value: Any) -> float | None:
         return None
     # Check finiteness in pure Python (NaN != NaN, inf - inf is NaN) without adding an import.
     return parsed if (parsed == parsed and (parsed - parsed) == 0.0) else None
+
+
+def _parse_time(value: Any) -> float | None:
+    """Coerce a non-negative word timestamp to a finite float. Never defaults ``None`` to ``0.0``."""
+    parsed = _parse_finite(value)
+    if parsed is None or parsed < 0.0:
+        return None
+    return parsed
+
+
+def _inspect_words(raw: Any) -> tuple[list[Word], list[Word], list[Word], list[dict[str, Any]]]:
+    """Validate and partition raw transcript entries into normalized words, spoken words, audio events, and malformed records."""
+    if isinstance(raw, list):
+        words = raw
+        malformed: list[dict[str, Any]] = (
+            list(raw.malformed_entries) if isinstance(raw, _WordList) else []
+        )
+    elif hasattr(raw, "get"):
+        words = raw.get("words", [])
+        if not isinstance(words, list):
+            raise TypeError(
+                "normalize_words() expects 'words' to be a list; got {0}.".format(
+                    type(words).__name__
+                )
+            )
+        malformed = []
+    else:
+        raise TypeError(
+            "normalize_words() takes a list of word entries, or an object with a "
+            "'words' key; got {0}.".format(type(raw).__name__)
+        )
+
+    all_entries: list[Word] = []
+    spoken: list[Word] = []
+    audio_events: list[Word] = []
+
+    for idx, entry in enumerate(words):
+        if not isinstance(entry, dict):
+            malformed.append({"index": idx, "reason": "non_dict_entry"})
+            continue
+
+        entry_type = entry.get("type")
+        if entry_type == "spacing":
+            continue
+
+        if entry_type not in (None, "word", "audio_event"):
+            malformed.append({"index": idx, "reason": "unknown_type:{0}".format(entry_type)})
+            continue
+
+        raw_text = entry.get("text")
+        if not isinstance(raw_text, str):
+            malformed.append({"index": idx, "reason": "non_string_text"})
+            continue
+
+        if entry_type == "audio_event":
+            label = raw_text.strip()
+            if not label:
+                malformed.append({"index": idx, "reason": "empty_audio_event"})
+                continue
+            if "start" not in entry or "end" not in entry or entry.get("start") is None or entry.get("end") is None:
+                malformed.append({"index": idx, "reason": "missing_timestamp", "text": label})
+                continue
+            start = _parse_time(entry.get("start"))
+            end = _parse_time(entry.get("end"))
+            if start is None or end is None:
+                malformed.append({"index": idx, "reason": "invalid_timestamp", "text": label})
+                continue
+            if end < start:
+                malformed.append({"index": idx, "reason": "invalid_span", "text": label, "start": start, "end": end})
+                continue
+            raw_speaker = entry.get("speaker_id") or entry.get("speaker")
+            speaker = None if raw_speaker is None else str(raw_speaker)
+            event_word: Word = {
+                "text": label,
+                "tokens": [],
+                "start": start,
+                "end": end,
+                "speaker": speaker,
+                "type": "audio_event",
+            }
+            logprob = _parse_finite(entry.get("logprob"))
+            if logprob is not None:
+                event_word["logprob"] = logprob
+            audio_events.append(event_word)
+            all_entries.append(event_word)
+            continue
+
+        tokens = normalize_text(raw_text)
+        if not tokens:
+            continue
+        if "start" not in entry or "end" not in entry or entry.get("start") is None or entry.get("end") is None:
+            malformed.append({"index": idx, "reason": "missing_timestamp", "text": raw_text})
+            continue
+        start = _parse_time(entry.get("start"))
+        end = _parse_time(entry.get("end"))
+        if start is None or end is None:
+            malformed.append({"index": idx, "reason": "invalid_timestamp", "text": raw_text})
+            continue
+        if end < start:
+            malformed.append({"index": idx, "reason": "invalid_span", "text": raw_text, "start": start, "end": end})
+            continue
+
+        raw_speaker = entry.get("speaker_id") or entry.get("speaker")
+        speaker = None if raw_speaker is None else str(raw_speaker)
+        normalized: Word = {
+            "text": tokens[0] if len(tokens) == 1 else " ".join(tokens),
+            "tokens": tokens,
+            "start": start,
+            "end": end,
+            "speaker": speaker,
+        }
+        logprob = _parse_finite(entry.get("logprob"))
+        if logprob is not None:
+            normalized["logprob"] = logprob
+        spoken.append(normalized)
+        all_entries.append(normalized)
+
+    return all_entries, spoken, audio_events, malformed
 
 
 def normalize_words(raw: Any) -> list[Word]:
@@ -260,21 +404,20 @@ def normalize_words(raw: Any) -> list[Word]:
     * the **output of this function**, unchanged — it is idempotent, so a caller
       may normalize defensively without checking whether it already happened.
 
-    **Per entry**, all fields optional unless noted:
+    **Per entry**:
 
     ==================  ====================================================
-    ``text``            required in practice; an entry whose text normalizes
-                        to nothing is dropped
-    ``start`` / ``end`` seconds, coerced with ``float()``, default ``0.0``
+    ``text``            required string; punctuation-only word tokens yield no
+                        speech tokens
+    ``start`` / ``end`` required non-negative finite seconds with ``end >= start``;
+                        missing or invalid spans are recorded as malformed
+                        instead of coerced to ``0.0``
     ``speaker_id``      preferred speaker id
     ``speaker``         fallback speaker id when ``speaker_id`` is absent
-    ``type``            must be absent or ``"word"``
+    ``logprob``         optional finite ASR log-probability, preserved when present
+    ``type``            absent/``"word"`` (spoken), ``"audio_event"`` (preserved),
+                        or ``"spacing"`` (dropped)
     ==================  ====================================================
-
-    **Dropped**, deliberately: non-dict entries; entries whose ``type`` is
-    anything other than ``"word"`` (ElevenLabs emits ``"spacing"`` and
-    ``"audio_event"``, which carry no text to match and whose timings would
-    corrupt a gap measurement); and entries that normalize to no tokens.
 
     An entry whose text holds several words — a transcriber that fuses ``"New
     York"`` into one entry — keeps its span and is split across its tokens at
@@ -284,42 +427,8 @@ def normalize_words(raw: Any) -> list[Word]:
         ``.get`` — a clear failure beats an ``AttributeError`` from three frames
         down.
     """
-    if isinstance(raw, list):
-        words = raw
-    elif hasattr(raw, "get"):
-        words = raw.get("words", [])
-    else:
-        raise TypeError(
-            "normalize_words() takes a list of word entries, or an object with a "
-            "'words' key; got {0}.".format(type(raw).__name__)
-        )
-
-    out: list[Word] = []
-    for entry in words:
-        if not isinstance(entry, dict):
-            continue
-        if entry.get("type") not in (None, "word"):
-            continue
-        raw_text = entry.get("text", "")
-        if not isinstance(raw_text, str):
-            continue
-        tokens = normalize_text(raw_text)
-        if not tokens:
-            continue
-        start = _parse_time(entry.get("start", 0.0))
-        end = _parse_time(entry.get("end", 0.0))
-        if start is None or end is None:
-            continue
-        raw_speaker = entry.get("speaker_id") or entry.get("speaker")
-        speaker = None if raw_speaker is None else str(raw_speaker)
-        out.append({
-            "text": tokens[0] if len(tokens) == 1 else " ".join(tokens),
-            "tokens": tokens,
-            "start": start,
-            "end": end,
-            "speaker": speaker,
-        })
-    return out
+    all_entries, _spoken, _audio_events, malformed = _inspect_words(raw)
+    return _WordList(all_entries, malformed_entries=malformed)
 
 
 def _flatten(words: Sequence[Word]) -> list[Word]:
@@ -332,15 +441,21 @@ def _flatten(words: Sequence[Word]) -> list[Word]:
     """
     flat: list[Word] = []
     for word in words:
+        if word.get("type") == "audio_event":
+            continue
         tokens = word["tokens"]
         span = (word["end"] - word["start"]) / max(len(tokens), 1)
+        has_logprob = "logprob" in word
         for i, token in enumerate(tokens):
-            flat.append({
+            item: Word = {
                 "text": token,
                 "start": word["start"] + i * span,
                 "end": word["start"] + (i + 1) * span,
                 "speaker": word.get("speaker"),
-            })
+            }
+            if has_logprob:
+                item["logprob"] = word["logprob"]
+            flat.append(item)
     return flat
 
 
@@ -384,7 +499,8 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
 
     Returns an :class:`AlignResult`. Never performs IO.
     """
-    flat = _flatten(normalize_words(words))
+    _all_entries, spoken, audio_events, malformed = _inspect_words(words)
+    flat = _flatten(spoken)
     positions: dict[str, list[int]] = {}
     for idx, word in enumerate(flat):
         positions.setdefault(word["text"], []).append(idx)
@@ -444,7 +560,8 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
                 votes[voice] = votes.get(voice, 0) + 1
         # widest gap between consecutive tokens inside the line -- the pause check
         gaps = [run[i + 1]["start"] - run[i]["end"] for i in range(len(run) - 1)]
-        matched.append({
+        logprobs = [word["logprob"] for word in run if "logprob" in word]
+        matched_entry: MatchedLine = {
             "speaker": speaker,
             "text": text,
             "max_gap_s": line.get("max_gap_s"),
@@ -453,11 +570,20 @@ def align_lines(lines: Sequence[Line], words: Any) -> AlignResult:
             "end": round(run[-1]["end"], 3),
             "diarized_speaker": max(votes, key=votes.__getitem__, default=None),
             "max_internal_gap_s": round(max(gaps), 3) if gaps else 0.0,
-        })
+        }
+        if logprobs:
+            matched_entry["min_logprob"] = round(min(logprobs), 4)
+            matched_entry["mean_logprob"] = round(sum(logprobs) / len(logprobs), 4)
+        matched.append(matched_entry)
         cursor = hit + len(want)
 
     unconsumed = [w for i, w in enumerate(flat) if i not in claimed]
-    return AlignResult(matched=matched, unconsumed=unconsumed)
+    return AlignResult(
+        matched=matched,
+        unconsumed=unconsumed,
+        audio_events=audio_events,
+        malformed_entries=malformed,
+    )
 
 
 def casting_map(result: AlignResult) -> dict[str, list[str]]:
@@ -552,18 +678,20 @@ def check_one_voice_per_line(result: AlignResult) -> Check:
 
     Reads :func:`casting_map`, so the caveat there applies: ``diarized_speaker``
     is a vote by a model. A finding here means *listen to it*, not *it is proven
-    broken*. Silent when the transcript carries no speaker ids at all — with no
-    evidence either way, this check makes no claim.
+    broken*. Fails with an unverified finding when matched lines carry no
+    speaker ids — missing diarization evidence must never read as a clean pass.
     """
     traces_to = ("traps: a character re-cast between renders is not a character; "
                  "one voice speaking two characters is not two characters")
     cast = casting_map(result)
+    found = [line for line in result.matched if line.get("found")]
+    found_speakers = {str(line["speaker"]) for line in found if line.get("speaker") is not None}
 
     if not cast:
         return Check(
             name="one_voice_per_line",
-            ok=True,
-            detail="no speaker ids in the transcript — casting not evidenced",
+            ok=False,
+            detail="no speaker ids in the transcript — casting unverified",
             traces_to=traces_to,
         )
 
@@ -573,6 +701,10 @@ def check_one_voice_per_line(result: AlignResult) -> Check:
             by_voice.setdefault(voices[0], []).append(speaker)
 
     problems = []
+    undiarized = sorted(spk for spk in found_speakers if spk not in cast)
+    if undiarized:
+        problems.append("no speaker ids for {0} — casting unverified".format(
+            ", ".join(undiarized)))
     for speaker, voices in cast.items():
         if len(voices) > 1:
             problems.append("{0} rendered by {1} voices ({2})".format(

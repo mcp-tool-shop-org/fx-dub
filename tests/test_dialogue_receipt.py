@@ -190,6 +190,39 @@ class RedGateTests(unittest.TestCase):
         result = dialogue_receipt.check_dialogue(same_speaker_scene, words(*(a + b)))
         self.assertPasses(result, "turn_gaps")
 
+    def test_undiarized_transcript_fails_casting_checks(self):
+        """[fd883ccd]: undiarized transcripts must fail casting as unverified rather than passing."""
+        undiarized = [
+            {"text": t, "start": s, "end": e, "type": "word"}
+            for t, s, e, _spk in (
+                say("Hey how's it going", 0.4, None)[0]
+                + say("Not bad Can't complain", 2.0, None)[0]
+                + say("Good to hear good to hear", 4.0, None)[0]
+            )
+        ]
+        result = dialogue_receipt.check_dialogue(SCENE, undiarized)
+        self.assertFails(result, "one_voice_per_character")
+        self.assertFails(result, "characters_are_distinct")
+
+    def test_malformed_and_untimed_transcript_fails_transcript_evidence(self):
+        """[fd883ccd]: missing timestamps or inverted spans must fail transcript_evidence."""
+        bad_words = clean_transcript() + [
+            {"text": "phantom", "start": None, "end": None, "speaker_id": "speaker_0"},
+            {"text": "backwards", "start": 5.0, "end": 4.0, "speaker_id": "speaker_0"},
+        ]
+        result = dialogue_receipt.check_dialogue(SCENE, bad_words)
+        self.assertFails(result, "transcript_evidence")
+        self.assertEqual(len(result["measured"]["malformed_entries"]), 2)
+
+    def test_audio_events_are_recorded_in_receipt_without_failing_invented_speech(self):
+        tx = clean_transcript() + [
+            {"text": "(laughs)", "start": 5.8, "end": 6.1, "speaker_id": "speaker_0", "type": "audio_event", "logprob": -0.12},
+        ]
+        result = dialogue_receipt.check_dialogue(SCENE, tx)
+        self.assertPasses(result, "no_invented_speech")
+        self.assertEqual(len(result["measured"]["audio_events"]), 1)
+        self.assertEqual(result["measured"]["audio_events"][0]["text"], "(laughs)")
+
 
 class ParsingTests(unittest.TestCase):
     def test_normalize_strips_punctuation_but_keeps_apostrophes(self):
